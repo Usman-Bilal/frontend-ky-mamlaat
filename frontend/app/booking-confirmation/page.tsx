@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
 import { Navigation } from "@/components/navigation"
 import { BookingReceipt } from "@/components/booking-receipt"
 import { PaymentForm } from "@/components/payment-form"
@@ -24,7 +24,6 @@ interface BookingData {
 
 export default function BookingConfirmationPage() {
   const router = useRouter()
-  const searchParams = useSearchParams()
   const [bookingData, setBookingData] = useState<BookingData | null>(null)
   const [paymentComplete, setPaymentComplete] = useState(false)
   const [loading, setLoading] = useState(true)

@@ -114,10 +114,10 @@ export function HeroSlider() {
               Get Risk Assessment <ArrowRight size={20} />
             </Link>
             <Link
-              href="/how-it-works"
+              href="/scan"
               className="inline-flex items-center justify-center gap-2 bg-transparent border-2 border-white text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-semibold text-base sm:text-lg hover:bg-white/20 transition-all duration-300"
             >
-              How It Works
+              Upload scan
             </Link>
           </div>
         </div>

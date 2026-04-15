@@ -1,9 +1,11 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { Sparkles } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { PredictionForm } from "@/components/prediction-form"
 import { Navigation } from "@/components/navigation"
+import { Footer } from "@/components/footer"
 import { getCurrentUser } from "@/lib/auth"
 import { LoadingAnimation } from "@/components/loading-animation"
 
@@ -53,14 +55,18 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-slate-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+    <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-slate-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
       <Navigation />
-      <div className="max-w-5xl mx-auto px-4 py-12">
+      <div className="max-w-5xl mx-auto px-4 py-12 pb-24">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-blue-800 bg-clip-text text-transparent">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-4 py-1.5 text-sm text-teal-700 dark:text-teal-300">
+            <Sparkles className="h-4 w-4" />
+            AI-powered risk analysis
+          </div>
+          <h1 className="text-4xl font-bold mb-4 bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
             Breast Cancer Risk Assessment
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 text-lg">
+          <p className="text-gray-600 dark:text-gray-400 text-lg max-w-2xl mx-auto">
             Complete the form below to get your personalized risk analysis powered by quantum-inspired AI
           </p>
         </div>
@@ -68,6 +74,7 @@ export default function DashboardPage() {
       </div>
 
       {loading && <LoadingAnimation />}
+      <Footer />
     </div>
   )
 }

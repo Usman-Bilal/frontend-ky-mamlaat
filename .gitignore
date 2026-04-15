@@ -8,3 +8,9 @@ node_modules/
 .next/
 .env*.local
 .DS_Store
+
+# Python backend
+backend/__pycache__/
+backend/.venv/
+backend/venv/
+*.pyc

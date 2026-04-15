@@ -28,13 +28,13 @@ export function Footer() {
             <h4 className="font-bold text-lg mb-4 text-white">Product</h4>
             <ul className="space-y-2 text-gray-400">
               <li>
-                <Link href="/prediction" className="hover:text-teal-400 transition">
-                  Risk Assessment
+                <Link href="/scan" className="hover:text-teal-400 transition">
+                  Scan AI
                 </Link>
               </li>
               <li>
-                <Link href="/analysis" className="hover:text-teal-400 transition">
-                  Analysis
+                <Link href="/dashboard" className="hover:text-teal-400 transition">
+                  Risk Assessment
                 </Link>
               </li>
               <li>
@@ -89,11 +89,11 @@ export function Footer() {
         {/* Divider */}
         <div className="border-t border-gray-700 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-400">
-            <p>&copy; 2025 BreastCare AI. All rights reserved. Medical-grade security certified.</p>
-            <div className="flex gap-6">
-              <span>FDA Compliant</span>
-              <span>HIPAA Certified</span>
-              <span>ISO 27001</span>
+            <p>&copy; {new Date().getFullYear()} CancerPredict AI. All rights reserved. Medical-grade security certified.</p>
+            <div className="flex flex-wrap justify-center gap-4 md:gap-6">
+              <span className="text-xs md:text-sm">FDA Compliant</span>
+              <span className="text-xs md:text-sm">HIPAA Certified</span>
+              <span className="text-xs md:text-sm">ISO 27001</span>
             </div>
           </div>
         </div>

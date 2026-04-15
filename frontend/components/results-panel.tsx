@@ -100,17 +100,17 @@ export function ResultsPanel({ results }: ResultsPanelProps) {
       </div>
 
       <div className="p-8">
-        <div className="grid md:grid-cols-2 gap-6 mb-8">
-          <div className="bg-muted rounded-lg p-6 border-l-4 border-primary transition-transform hover:scale-105">
+        <div className="grid sm:grid-cols-2 gap-4 md:gap-6 mb-8">
+          <div className="bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-950/50 dark:to-cyan-950/50 rounded-lg p-6 border-l-4 border-teal-500 transition-all hover:scale-105 hover:shadow-md">
             <h4 className="font-semibold mb-2 flex items-center gap-2">
-              <FileText size={18} className="text-primary" />
+              <FileText size={18} className="text-teal-600 dark:text-teal-400" />
               Predicted Cancer Type
             </h4>
             <p className="text-lg font-medium">{results.cancerType}</p>
           </div>
-          <div className="bg-muted rounded-lg p-6 border-l-4 border-secondary transition-transform hover:scale-105">
+          <div className="bg-gradient-to-br from-cyan-50 to-teal-50 dark:from-cyan-950/50 dark:to-teal-950/50 rounded-lg p-6 border-l-4 border-cyan-500 transition-all hover:scale-105 hover:shadow-md">
             <h4 className="font-semibold mb-2 flex items-center gap-2">
-              <Activity size={18} className="text-secondary" />
+              <Activity size={18} className="text-cyan-600 dark:text-cyan-400" />
               Confidence Score
             </h4>
             <p className="text-lg font-medium">{(Math.random() * 20 + 80).toFixed(1)}%</p>
@@ -120,16 +120,16 @@ export function ResultsPanel({ results }: ResultsPanelProps) {
         <div className="space-y-4 mb-8">
           <h3 className="text-xl font-bold mb-4">Multi-Agent Analysis</h3>
 
-          <div className="border border-border rounded-lg p-5 hover:shadow-md transition-all duration-300 animate-fade-in flex items-start justify-between gap-4">
+          <div className="border border-border rounded-lg p-5 hover:shadow-md transition-all duration-300 animate-fade-in flex flex-col md:flex-row items-start justify-between gap-4">
             <div className="flex-1">
               <h4 className="font-semibold mb-3 flex items-center gap-2">
-                <TrendingUp size={20} className="text-blue-500" />
-                <span className="text-blue-500">Agent 1:</span> Data Analysis
+                <TrendingUp size={20} className="text-teal-600 dark:text-teal-400" />
+                <span className="text-teal-600 dark:text-teal-400">Agent 1:</span> Data Analysis
               </h4>
               <p className="text-sm text-muted-foreground leading-relaxed">{results.agentAnalysis.dataAnalysis}</p>
             </div>
             <Link href="/analysis">
-              <button className="w-52 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-all flex items-center justify-center gap-2 whitespace-nowrap">
+              <button className="w-full md:w-52 px-4 py-2 bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white rounded-lg font-medium transition-all flex items-center justify-center gap-2 whitespace-nowrap shadow-md hover:shadow-lg">
                 Open Analysis
                 <ArrowRight size={16} />
               </button>
@@ -137,18 +137,18 @@ export function ResultsPanel({ results }: ResultsPanelProps) {
           </div>
 
           <div
-            className="border border-border rounded-lg p-5 hover:shadow-md transition-all duration-300 animate-fade-in flex items-start justify-between gap-4"
+            className="border border-border rounded-lg p-5 hover:shadow-md transition-all duration-300 animate-fade-in flex flex-col md:flex-row items-start justify-between gap-4"
             style={{ animationDelay: "100ms" }}
           >
             <div className="flex-1">
               <h4 className="font-semibold mb-3 flex items-center gap-2">
-                <Activity size={20} className="text-blue-600" />
-                <span className="text-blue-600">Agent 2:</span> Risk Prediction
+                <Activity size={20} className="text-cyan-600 dark:text-cyan-400" />
+                <span className="text-cyan-600 dark:text-cyan-400">Agent 2:</span> Risk Prediction
               </h4>
               <p className="text-sm text-muted-foreground leading-relaxed">{results.agentAnalysis.prediction}</p>
             </div>
             <Link href="/prediction">
-              <button className="w-52 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-all flex items-center justify-center gap-2 whitespace-nowrap">
+              <button className="w-full md:w-52 px-4 py-2 bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white rounded-lg font-medium transition-all flex items-center justify-center gap-2 whitespace-nowrap shadow-md hover:shadow-lg">
                 View Prediction
                 <ArrowRight size={16} />
               </button>
@@ -156,18 +156,18 @@ export function ResultsPanel({ results }: ResultsPanelProps) {
           </div>
 
           <div
-            className="border border-border rounded-lg p-5 hover:shadow-md transition-all duration-300 animate-fade-in flex items-start justify-between gap-4"
+            className="border border-border rounded-lg p-5 hover:shadow-md transition-all duration-300 animate-fade-in flex flex-col md:flex-row items-start justify-between gap-4"
             style={{ animationDelay: "200ms" }}
           >
             <div className="flex-1">
               <h4 className="font-semibold mb-3 flex items-center gap-2">
-                <AlertCircle size={20} className="text-blue-500" />
-                <span className="text-blue-500">Agent 3:</span> Recommendations
+                <AlertCircle size={20} className="text-teal-500 dark:text-teal-400" />
+                <span className="text-teal-500 dark:text-teal-400">Agent 3:</span> Recommendations
               </h4>
               <p className="text-sm text-muted-foreground leading-relaxed">{results.agentAnalysis.recommendation}</p>
             </div>
             <Link href="/recommendations">
-              <button className="w-52 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-all flex items-center justify-center gap-2 whitespace-nowrap">
+              <button className="w-full md:w-52 px-4 py-2 bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white rounded-lg font-medium transition-all flex items-center justify-center gap-2 whitespace-nowrap shadow-md hover:shadow-lg">
                 See Recommendations
                 <ArrowRight size={16} />
               </button>

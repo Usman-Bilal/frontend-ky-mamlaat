@@ -34,6 +34,10 @@ export function Navigation() {
     window.location.href = "/"
   }
 
+  const closeMenu = () => {
+    setIsOpen(false)
+  }
+
   return (
     <nav className={`bg-white text-gray-900 sticky top-0 z-50 shadow-md transition-all duration-300 border-b border-gray-100 ${
       isHomePage && !isScrolled ? "py-2" : "py-0"
@@ -70,6 +74,9 @@ export function Navigation() {
           <div className="hidden md:flex items-center gap-8">
             <Link href="/" className="hover:text-teal-600 transition font-medium">
               Home
+            </Link>
+            <Link href="/scan" className="hover:text-teal-600 transition font-medium">
+              Scan AI
             </Link>
             <Link href="/dashboard" className="hover:text-teal-600 transition font-medium">
               Dashboard
@@ -109,31 +116,34 @@ export function Navigation() {
         </div>
 
         {isOpen && (
-          <div className="md:hidden pb-4 flex flex-col gap-4">
-            <Link href="/" className="hover:text-teal-600 transition font-medium">
+          <div className="md:hidden pb-4 flex flex-col gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
+            <Link href="/" className="hover:text-teal-600 transition font-medium" onClick={closeMenu}>
               Home
             </Link>
-            <Link href="/dashboard" className="hover:text-teal-600 transition font-medium">
+            <Link href="/scan" className="hover:text-teal-600 transition font-medium" onClick={closeMenu}>
+              Scan AI
+            </Link>
+            <Link href="/dashboard" className="hover:text-teal-600 transition font-medium" onClick={closeMenu}>
               Dashboard
             </Link>
-            <Link href="/how-it-works" className="hover:text-teal-600 transition font-medium">
+            <Link href="/how-it-works" className="hover:text-teal-600 transition font-medium" onClick={closeMenu}>
               How It Works
             </Link>
 
             {user ? (
               <>
-                <Button onClick={handleLogout} variant="outline" size="sm">
+                <Button onClick={() => { handleLogout(); closeMenu(); }} variant="outline" size="sm">
                   Logout
                 </Button>
               </>
             ) : (
               <>
-                <Link href="/signin">
+                <Link href="/signin" onClick={closeMenu}>
                   <Button variant="outline" size="sm" className="w-full border-gray-300">
                     Sign In
                   </Button>
                 </Link>
-                <Link href="/recommendations">
+                <Link href="/recommendations" onClick={closeMenu}>
                   <Button
                     size="sm"
                     className="w-full bg-teal-600 hover:bg-teal-700 text-white"
