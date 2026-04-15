@@ -63,11 +63,11 @@ git clone <your-repo>
 cd project
 ```
 
-2. **Install frontend dependencies**
+2. **Install Node dependencies** (root installs Tailwind/PostCSS so `@import "tailwindcss"` resolves when the monorepo root is `project/`; frontend installs the app)
 ```bash
-cd frontend
-npm install
+npm run install:all
 ```
+Or manually: `npm install` in `project/`, then `npm install` in `project/frontend/`.
 
 3. **Install backend dependencies**
 ```bash
@@ -135,11 +135,23 @@ Then open:
 
 ### Environment Variables
 
-Create `frontend/.env.local`:
+Create `frontend/.env.local` (see `frontend/.env.example`):
 ```env
+# SQLite database for Prisma (users, saved risk assessments)
+DATABASE_URL="file:./prisma/dev.db"
+
 # Server-side only: URL of the FastAPI breast scan classifier
 SCAN_API_URL=http://127.0.0.1:8000
 ```
+
+After installing frontend dependencies, apply the schema to your local DB:
+
+```bash
+cd frontend
+npm run db:migrate
+```
+
+On a fresh clone, this creates `frontend/prisma/dev.db`. Sign up / sign in use this database; each dashboard prediction is stored when a valid `userId` is sent.
 
 ### Backend Mock Mode
 

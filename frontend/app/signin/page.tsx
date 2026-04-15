@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { findUserByEmail, setCurrentUser } from "@/lib/auth"
+import { setCurrentUser } from "@/lib/auth"
 import { AlertCircle, Home, ArrowLeft } from "lucide-react"
 
 export default function SignInPage() {
@@ -32,21 +32,25 @@ export default function SignInPage() {
         return
       }
 
-      // Find user
-      const user = findUserByEmail(email)
-      if (!user) {
-        setError("Invalid email or password")
-        setLoading(false)
+      const res = await fetch("/api/auth/signin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      })
+
+      const data = await res.json().catch(() => ({}))
+
+      if (!res.ok) {
+        setError(typeof data.error === "string" ? data.error : "Invalid email or password")
         return
       }
 
-      // Note: In production, you would verify the password hash here
-      // For demo purposes, we're just checking if user exists
-
-      setCurrentUser(user)
-
-      // Redirect to dashboard
-      router.push("/dashboard")
+      if (data.user) {
+        setCurrentUser(data.user)
+        router.push("/dashboard")
+      } else {
+        setError("Unexpected response from server")
+      }
     } catch (err) {
       setError("An error occurred during sign in. Please try again.")
     } finally {

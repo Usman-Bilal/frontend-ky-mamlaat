@@ -1,0 +1,482 @@
+{
+  "ok": true,
+  "source_path": "/Users/macbookpro/Desktop/ubm/Screenshot 2026-04-15 at 12.23.57 PM.png",
+  "language": "eng",
+  "full_text": "SmartVan is a complete SaaS platform that digitizes and optimizes the existing informal van pick-and-drop business\nmodel popular in Rawalpindi, Islamabad, Lahore, and Karachi. It targets van fleet owners (4—10+ vans) serving offices\nand universities.",
+  "lines": [
+    {
+      "line_number": 1,
+      "text": "SmartVan is a complete SaaS platform that digitizes and optimizes the existing informal van pick-and-drop business"
+    },
+    {
+      "line_number": 2,
+      "text": "model popular in Rawalpindi, Islamabad, Lahore, and Karachi. It targets van fleet owners (4—10+ vans) serving offices"
+    },
+    {
+      "line_number": 3,
+      "text": "and universities."
+    }
+  ],
+  "words": [
+    {
+      "text": "SmartVan",
+      "confidence": 91,
+      "bbox": {
+        "left": 10,
+        "top": 18,
+        "width": 104,
+        "height": 18
+      },
+      "line_num": 1,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "is",
+      "confidence": 96,
+      "bbox": {
+        "left": 127,
+        "top": 18,
+        "width": 15,
+        "height": 18
+      },
+      "line_num": 1,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "a",
+      "confidence": 95,
+      "bbox": {
+        "left": 154,
+        "top": 23,
+        "width": 12,
+        "height": 13
+      },
+      "line_num": 1,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "complete",
+      "confidence": 95,
+      "bbox": {
+        "left": 178,
+        "top": 18,
+        "width": 96,
+        "height": 23
+      },
+      "line_num": 1,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "SaaS",
+      "confidence": 94,
+      "bbox": {
+        "left": 286,
+        "top": 18,
+        "width": 56,
+        "height": 18
+      },
+      "line_num": 1,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "platform",
+      "confidence": 96,
+      "bbox": {
+        "left": 355,
+        "top": 18,
+        "width": 85,
+        "height": 23
+      },
+      "line_num": 1,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "that",
+      "confidence": 93,
+      "bbox": {
+        "left": 451,
+        "top": 18,
+        "width": 40,
+        "height": 18
+      },
+      "line_num": 1,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "digitizes",
+      "confidence": 91,
+      "bbox": {
+        "left": 502,
+        "top": 18,
+        "width": 85,
+        "height": 23
+      },
+      "line_num": 1,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "and",
+      "confidence": 96,
+      "bbox": {
+        "left": 599,
+        "top": 18,
+        "width": 38,
+        "height": 18
+      },
+      "line_num": 1,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "optimizes",
+      "confidence": 96,
+      "bbox": {
+        "left": 650,
+        "top": 18,
+        "width": 100,
+        "height": 23
+      },
+      "line_num": 1,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "the",
+      "confidence": 96,
+      "bbox": {
+        "left": 761,
+        "top": 18,
+        "width": 33,
+        "height": 18
+      },
+      "line_num": 1,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "existing",
+      "confidence": 96,
+      "bbox": {
+        "left": 805,
+        "top": 18,
+        "width": 79,
+        "height": 23
+      },
+      "line_num": 1,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "informal",
+      "confidence": 95,
+      "bbox": {
+        "left": 898,
+        "top": 18,
+        "width": 82,
+        "height": 18
+      },
+      "line_num": 1,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "van",
+      "confidence": 93,
+      "bbox": {
+        "left": 992,
+        "top": 23,
+        "width": 37,
+        "height": 13
+      },
+      "line_num": 1,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "pick-and-drop",
+      "confidence": 91,
+      "bbox": {
+        "left": 1042,
+        "top": 18,
+        "width": 145,
+        "height": 23
+      },
+      "line_num": 1,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "business",
+      "confidence": 96,
+      "bbox": {
+        "left": 1199,
+        "top": 18,
+        "width": 93,
+        "height": 18
+      },
+      "line_num": 1,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "model",
+      "confidence": 95,
+      "bbox": {
+        "left": 10,
+        "top": 56,
+        "width": 63,
+        "height": 18
+      },
+      "line_num": 2,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "popular",
+      "confidence": 96,
+      "bbox": {
+        "left": 84,
+        "top": 56,
+        "width": 79,
+        "height": 23
+      },
+      "line_num": 2,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "in",
+      "confidence": 96,
+      "bbox": {
+        "left": 173,
+        "top": 56,
+        "width": 16,
+        "height": 18
+      },
+      "line_num": 2,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "Rawalpindi,",
+      "confidence": 96,
+      "bbox": {
+        "left": 201,
+        "top": 56,
+        "width": 120,
+        "height": 23
+      },
+      "line_num": 2,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "Islamabad,",
+      "confidence": 90,
+      "bbox": {
+        "left": 334,
+        "top": 56,
+        "width": 113,
+        "height": 21
+      },
+      "line_num": 2,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "Lahore,",
+      "confidence": 96,
+      "bbox": {
+        "left": 460,
+        "top": 56,
+        "width": 77,
+        "height": 21
+      },
+      "line_num": 2,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "and",
+      "confidence": 96,
+      "bbox": {
+        "left": 549,
+        "top": 56,
+        "width": 38,
+        "height": 18
+      },
+      "line_num": 2,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "Karachi.",
+      "confidence": 96,
+      "bbox": {
+        "left": 599,
+        "top": 56,
+        "width": 84,
+        "height": 18
+      },
+      "line_num": 2,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "It",
+      "confidence": 94,
+      "bbox": {
+        "left": 696,
+        "top": 56,
+        "width": 11,
+        "height": 18
+      },
+      "line_num": 2,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "targets",
+      "confidence": 96,
+      "bbox": {
+        "left": 716,
+        "top": 57,
+        "width": 72,
+        "height": 22
+      },
+      "line_num": 2,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "van",
+      "confidence": 96,
+      "bbox": {
+        "left": 798,
+        "top": 61,
+        "width": 37,
+        "height": 13
+      },
+      "line_num": 2,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "fleet",
+      "confidence": 96,
+      "bbox": {
+        "left": 846,
+        "top": 56,
+        "width": 45,
+        "height": 18
+      },
+      "line_num": 2,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "owners",
+      "confidence": 93,
+      "bbox": {
+        "left": 900,
+        "top": 61,
+        "width": 76,
+        "height": 13
+      },
+      "line_num": 2,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "(4—10+",
+      "confidence": 63,
+      "bbox": {
+        "left": 987,
+        "top": 56,
+        "width": 73,
+        "height": 23
+      },
+      "line_num": 2,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "vans)",
+      "confidence": 96,
+      "bbox": {
+        "left": 1070,
+        "top": 56,
+        "width": 58,
+        "height": 23
+      },
+      "line_num": 2,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "serving",
+      "confidence": 97,
+      "bbox": {
+        "left": 1138,
+        "top": 56,
+        "width": 75,
+        "height": 23
+      },
+      "line_num": 2,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "offices",
+      "confidence": 96,
+      "bbox": {
+        "left": 1224,
+        "top": 56,
+        "width": 68,
+        "height": 18
+      },
+      "line_num": 2,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "and",
+      "confidence": 96,
+      "bbox": {
+        "left": 10,
+        "top": 93,
+        "width": 37,
+        "height": 18
+      },
+      "line_num": 3,
+      "block_num": 1,
+      "par_num": 1
+    },
+    {
+      "text": "universities.",
+      "confidence": 95,
+      "bbox": {
+        "left": 57,
+        "top": 93,
+        "width": 123,
+        "height": 18
+      },
+      "line_num": 3,
+      "block_num": 1,
+      "par_num": 1
+    }
+  ],
+  "stats": {
+    "line_count": 3,
+    "word_count": 35,
+    "mean_confidence": 93.97
+  }
+}

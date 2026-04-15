@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { prisma } from "@/lib/prisma"
 
 // Quantum-inspired algorithm components
 class QuantumInspiredClassifier {
@@ -93,13 +94,16 @@ function generateRecommendations(riskLevel: string, riskFactors: string[]) {
 
 export async function POST(request: NextRequest) {
   try {
-    const formData = await request.json()
+    const raw = (await request.json()) as Record<string, unknown>
+    const userId = typeof raw.userId === "string" && raw.userId.length > 0 ? raw.userId : undefined
+    const formData = { ...raw }
+    delete formData.userId
 
     // Extract and normalize features
-    const age = Number.parseInt(formData.age) || 0
-    const bmi = Number.parseFloat(formData.bmi) || 0
-    const menopauseAge = Number.parseInt(formData.menopauseAge) || 50
-    const pregnancies = Number.parseInt(formData.pregnancies) || 0
+    const age = Number.parseInt(String(formData.age)) || 0
+    const bmi = Number.parseFloat(String(formData.bmi)) || 0
+    const menopauseAge = Number.parseInt(String(formData.menopauseAge)) || 50
+    const pregnancies = Number.parseInt(String(formData.pregnancies)) || 0
 
     // Convert categorical to numerical
     const familyHistoryScore = formData.familyHistory === "yes" ? 20 : 0
@@ -120,7 +124,7 @@ export async function POST(request: NextRequest) {
     ]
 
     // Agent 1: Data Analysis
-    const dataAnalysis = analyzePatientData(formData)
+    const dataAnalysis = analyzePatientData(formData as Record<string, string>)
 
     // Agent 2: Risk Prediction with Quantum-Inspired Algorithm
     const prediction = predictRisk(features)
@@ -131,7 +135,7 @@ export async function POST(request: NextRequest) {
     const cancerTypes = ["Invasive Ductal Carcinoma", "Invasive Lobular Carcinoma", "Ductal Carcinoma in Situ"]
     const selectedCancerType = cancerTypes[Math.floor(Math.random() * cancerTypes.length)]
 
-    return NextResponse.json({
+    const payload = {
       riskLevel: prediction.riskLevel,
       riskPercentage: Math.min(prediction.probability, 95),
       cancerType: selectedCancerType,
@@ -146,7 +150,22 @@ export async function POST(request: NextRequest) {
         ...recommendations,
         agentStatus: "All 3 agents completed analysis successfully",
       },
-    })
+    }
+
+    if (userId) {
+      const owner = await prisma.user.findUnique({ where: { id: userId } })
+      if (owner) {
+        await prisma.riskAssessment.create({
+          data: {
+            userId,
+            inputJson: JSON.stringify(formData),
+            outputJson: JSON.stringify(payload),
+          },
+        })
+      }
+    }
+
+    return NextResponse.json(payload)
   } catch (error) {
     console.error("Prediction error:", error)
     return NextResponse.json({ error: "Failed to generate prediction" }, { status: 500 })

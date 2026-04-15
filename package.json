@@ -2,11 +2,18 @@
   "name": "cancer-predict-ai",
   "private": true,
   "scripts": {
+    "install:all": "npm install && npm install --prefix frontend",
     "dev": "npm run dev --prefix frontend",
     "build": "npm run build --prefix frontend",
     "start": "npm run start --prefix frontend",
     "lint": "npm run lint --prefix frontend",
     "dev:frontend": "npm run dev --prefix frontend",
     "dev:backend": "cd backend && uvicorn app:app --reload --host 127.0.0.1 --port 8000"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.9",
+    "postcss": "^8.5",
+    "tailwindcss": "^4.1.9",
+    "tw-animate-css": "1.3.3"
   }
 }

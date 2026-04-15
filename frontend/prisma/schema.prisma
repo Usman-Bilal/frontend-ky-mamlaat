@@ -1,0 +1,42 @@
+// https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  patient
+  healthcare
+}
+
+model User {
+  id               String            @id @default(cuid())
+  email            String            @unique
+  passwordHash     String
+  name             String
+  role             UserRole
+  dateOfBirth      String?
+  gender           String?
+  phone            String?
+  address          String?
+  medicalHistory   String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  riskAssessments  RiskAssessment[]
+}
+
+model RiskAssessment {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  inputJson  String
+  outputJson String
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+}

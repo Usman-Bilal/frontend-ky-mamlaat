@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { saveUser, findUserByEmail, setCurrentUser, type User } from "@/lib/auth"
+import { setCurrentUser } from "@/lib/auth"
 import { AlertCircle, ArrowLeft } from "lucide-react"
 
 export default function SignUpPage() {
@@ -58,31 +58,33 @@ export default function SignUpPage() {
         return
       }
 
-      // Check if user already exists
-      const existingUser = findUserByEmail(formData.email)
-      if (existingUser) {
-        setError("An account with this email already exists")
-        setLoading(false)
+      const res = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password,
+          name: formData.name,
+          role: formData.role,
+          dateOfBirth: formData.dateOfBirth || undefined,
+          gender: formData.gender || undefined,
+          phone: formData.phone || undefined,
+        }),
+      })
+
+      const data = await res.json().catch(() => ({}))
+
+      if (!res.ok) {
+        setError(typeof data.error === "string" ? data.error : "Sign up failed. Please try again.")
         return
       }
 
-      // Create new user
-      const newUser: User = {
-        id: Date.now().toString(),
-        email: formData.email,
-        name: formData.name,
-        role: formData.role,
-        dateOfBirth: formData.dateOfBirth,
-        gender: formData.gender,
-        phone: formData.phone,
-        createdAt: new Date().toISOString(),
+      if (data.user) {
+        setCurrentUser(data.user)
+        router.push("/dashboard")
+      } else {
+        setError("Unexpected response from server")
       }
-
-      saveUser(newUser)
-      setCurrentUser(newUser)
-
-      // Redirect to dashboard
-      router.push("/dashboard")
     } catch (err) {
       setError("An error occurred during sign up. Please try again.")
     } finally {

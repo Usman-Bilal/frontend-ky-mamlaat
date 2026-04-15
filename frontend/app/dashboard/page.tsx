@@ -33,7 +33,7 @@ export default function DashboardPage() {
       const response = await fetch("/api/predict", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, userId: user.id }),
       })
 
       if (response.ok) {
