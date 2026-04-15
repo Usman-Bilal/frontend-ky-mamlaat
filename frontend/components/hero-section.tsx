@@ -20,7 +20,7 @@ export function HeroSection() {
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
           <Link
-            href="/dashboard"
+            href="/#workspace"
             className="bg-secondary text-secondary-foreground px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition flex items-center justify-center gap-2"
           >
             Get Started <ArrowRight size={20} />

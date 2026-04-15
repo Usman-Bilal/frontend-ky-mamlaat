@@ -102,22 +102,23 @@ export function HeroSlider() {
 
           {/* Subheading */}
           <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-white/95 mb-6 sm:mb-8 max-w-3xl mx-auto drop-shadow-md leading-relaxed text-pretty">
-            Advanced quantum-inspired AI technology for early detection, risk assessment, and personalized medical guidance
+            Upload mammograms and breast imaging for AI-powered analysis—plus optional clinical report assessment and
+            personalized guidance
           </p>
 
-          {/* CTA Buttons */}
+          {/* CTA Buttons — /scan imaging analysis is the primary product surface */}
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
             <Link
-              href="/dashboard"
+              href="/scan"
               className="inline-flex items-center justify-center gap-2 bg-white text-blue-700 px-6 sm:px-8 py-3 sm:py-4 rounded-full font-semibold text-base sm:text-lg hover:bg-blue-50 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 active:scale-95"
             >
-              Get Risk Assessment <ArrowRight size={20} />
+              Analyze your scan <ArrowRight size={20} />
             </Link>
             <Link
-              href="/scan"
+              href="/medical-report-analysis"
               className="inline-flex items-center justify-center gap-2 bg-transparent border-2 border-white text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-semibold text-base sm:text-lg hover:bg-white/20 transition-all duration-300"
             >
-              Upload scan
+              Report-based assessment
             </Link>
           </div>
         </div>

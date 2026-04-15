@@ -47,7 +47,10 @@ export default function SignInPage() {
 
       if (data.user) {
         setCurrentUser(data.user)
-        router.push("/dashboard")
+        router.push("/")
+        setTimeout(() => {
+          document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth", block: "start" })
+        }, 100)
       } else {
         setError("Unexpected response from server")
       }

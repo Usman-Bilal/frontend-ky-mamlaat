@@ -75,11 +75,20 @@ export function Navigation() {
             <Link href="/" className="hover:text-teal-600 transition font-medium">
               Home
             </Link>
-            <Link href="/scan" className="hover:text-teal-600 transition font-medium">
-              Scan AI
+            <Link
+              href="/scan"
+              className="font-semibold text-teal-800 hover:text-teal-600 transition whitespace-nowrap"
+            >
+              Imaging analysis
             </Link>
-            <Link href="/dashboard" className="hover:text-teal-600 transition font-medium">
-              Dashboard
+            <Link
+              href="/medical-report-analysis"
+              className="hover:text-teal-600 transition font-medium text-gray-700 whitespace-nowrap"
+            >
+              Medical report analysis
+            </Link>
+            <Link href="/#workspace" className="hover:text-teal-600 transition font-medium">
+              Workspace
             </Link>
             <Link href="/how-it-works" className="hover:text-teal-600 transition font-medium">
               How It Works
@@ -120,11 +129,22 @@ export function Navigation() {
             <Link href="/" className="hover:text-teal-600 transition font-medium" onClick={closeMenu}>
               Home
             </Link>
-            <Link href="/scan" className="hover:text-teal-600 transition font-medium" onClick={closeMenu}>
-              Scan AI
+            <Link
+              href="/scan"
+              className="font-semibold text-teal-800 hover:text-teal-600 transition"
+              onClick={closeMenu}
+            >
+              Imaging analysis
             </Link>
-            <Link href="/dashboard" className="hover:text-teal-600 transition font-medium" onClick={closeMenu}>
-              Dashboard
+            <Link
+              href="/medical-report-analysis"
+              className="hover:text-teal-600 transition font-medium text-gray-700"
+              onClick={closeMenu}
+            >
+              Medical report analysis
+            </Link>
+            <Link href="/#workspace" className="hover:text-teal-600 transition font-medium" onClick={closeMenu}>
+              Workspace
             </Link>
             <Link href="/how-it-works" className="hover:text-teal-600 transition font-medium" onClick={closeMenu}>
               How It Works

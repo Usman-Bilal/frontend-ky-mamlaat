@@ -8,13 +8,13 @@ export function CTASection() {
       <div className="max-w-4xl mx-auto text-center">
         <h2 className="text-4xl font-bold text-primary-foreground mb-6">Ready to Get Started?</h2>
         <p className="text-xl text-primary-foreground/90 mb-8">
-          Access the advanced prediction dashboard and start your risk assessment today
+          Start with imaging analysis on the scan page, then explore report-based assessment and booking when you are ready.
         </p>
         <Link
-          href="/dashboard"
+          href="/scan"
           className="inline-flex items-center gap-2 bg-secondary text-secondary-foreground px-8 py-4 rounded-lg font-semibold hover:opacity-90 transition text-lg"
         >
-          Access Dashboard <ArrowRight size={24} />
+          Try imaging analysis <ArrowRight size={24} />
         </Link>
       </div>
     </section>

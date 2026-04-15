@@ -29,12 +29,17 @@ export function Footer() {
             <ul className="space-y-2 text-gray-400">
               <li>
                 <Link href="/scan" className="hover:text-teal-400 transition">
-                  Scan AI
+                  Imaging analysis
                 </Link>
               </li>
               <li>
-                <Link href="/dashboard" className="hover:text-teal-400 transition">
-                  Risk Assessment
+                <Link href="/#workspace" className="hover:text-teal-400 transition">
+                  Workspace
+                </Link>
+              </li>
+              <li>
+                <Link href="/medical-report-analysis" className="hover:text-teal-400 transition">
+                  Medical report analysis
                 </Link>
               </li>
               <li>

@@ -156,7 +156,7 @@ export function ResultsPanel({ results }: ResultsPanelProps) {
           </div>
 
           <div
-            className="border border-border rounded-lg p-5 hover:shadow-md transition-all duration-300 animate-fade-in flex flex-col md:flex-row items-start justify-between gap-4"
+            className="border border-border rounded-lg p-5 hover:shadow-md transition-all duration-300 animate-fade-in flex flex-col gap-3 md:flex-row md:items-start md:justify-between"
             style={{ animationDelay: "200ms" }}
           >
             <div className="flex-1">
@@ -165,13 +165,12 @@ export function ResultsPanel({ results }: ResultsPanelProps) {
                 <span className="text-teal-500 dark:text-teal-400">Agent 3:</span> Recommendations
               </h4>
               <p className="text-sm text-muted-foreground leading-relaxed">{results.agentAnalysis.recommendation}</p>
+              <p className="mt-3 text-xs font-medium text-muted-foreground">
+                Next: use <span className="text-foreground">Consult with AI</span> below. After that completes, you can
+                open <span className="text-foreground">Consult a Medical Specialist</span> to browse the directory and
+                booking flow.
+              </p>
             </div>
-            <Link href="/recommendations">
-              <button className="w-full md:w-52 px-4 py-2 bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white rounded-lg font-medium transition-all flex items-center justify-center gap-2 whitespace-nowrap shadow-md hover:shadow-lg">
-                See Recommendations
-                <ArrowRight size={16} />
-              </button>
-            </Link>
           </div>
         </div>
 

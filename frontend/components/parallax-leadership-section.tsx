@@ -35,11 +35,12 @@ export function ParallaxLeadershipSection() {
           className="text-base md:text-lg leading-relaxed mb-10 max-w-2xl"
           style={{ fontWeight: 400, color: "rgba(255, 255, 255, 0.85)" }}
         >
-          Access the advanced prediction dashboard and start your risk assessment today
+          Upload your mammogram or breast imaging for AI classification, or use the home workspace for report-based
+          risk assessment.
         </p>
 
         <Link
-          href="/dashboard"
+          href="/scan"
           className="inline-flex items-center justify-center px-10 py-3.5 text-base font-semibold transition-colors duration-300 hover:bg-slate-100"
           style={{
             backgroundColor: "#ffffff",
@@ -47,7 +48,7 @@ export function ParallaxLeadershipSection() {
             borderRadius: "0px",
           }}
         >
-          Access Dashboard
+          Upload your scan
         </Link>
       </div>
     </section>

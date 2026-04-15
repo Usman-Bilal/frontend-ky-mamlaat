@@ -178,14 +178,14 @@ export default function SecurityStandardsPage() {
       <section className="py-12 sm:py-16 md:py-20 bg-cyan-50 dark:bg-slate-800">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-6">
-            Start Your Assessment
+            Try secure scan analysis
           </h2>
           <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">
-            Experience secure, AI-powered breast cancer detection
+            Upload imaging for AI classification under the same security standards described on this page
           </p>
-          <Link href="/dashboard">
+          <Link href="/scan">
             <button className="inline-flex items-center gap-2 px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-full font-semibold text-lg transition-all shadow-lg hover:shadow-xl hover:scale-105 active:scale-95">
-              Get Started Now
+              Open imaging analysis
               <ArrowLeft size={20} className="rotate-180" />
             </button>
           </Link>

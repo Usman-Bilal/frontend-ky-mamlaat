@@ -14,18 +14,29 @@ export interface User {
 
 export const AUTH_STORAGE_KEY = "breastcancer_auth_user"
 
+function clearLegacyLocalStorage() {
+  try {
+    localStorage.removeItem(AUTH_STORAGE_KEY)
+  } catch {
+    // ignore private mode / quota
+  }
+}
+
+/** Session is tab-scoped (sessionStorage). Closing the browser ends the session; user signs in again next visit. */
 export function getCurrentUser(): User | null {
   if (typeof window === "undefined") return null
-  const userJson = localStorage.getItem(AUTH_STORAGE_KEY)
+  clearLegacyLocalStorage()
+  const userJson = sessionStorage.getItem(AUTH_STORAGE_KEY)
   return userJson ? JSON.parse(userJson) : null
 }
 
 export function setCurrentUser(user: User | null) {
   if (typeof window === "undefined") return
+  clearLegacyLocalStorage()
   if (user) {
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user))
+    sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user))
   } else {
-    localStorage.removeItem(AUTH_STORAGE_KEY)
+    sessionStorage.removeItem(AUTH_STORAGE_KEY)
   }
 }
 

@@ -7,9 +7,10 @@ import { PredictionForm } from "@/components/prediction-form"
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { getCurrentUser } from "@/lib/auth"
+import { RISK_CONSULT_DONE_STORAGE_KEY } from "@/lib/medical-report-consult"
 import { LoadingAnimation } from "@/components/loading-animation"
 
-export default function DashboardPage() {
+export default function MedicalReportAnalysisPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [user, setUser] = useState<any>(null)
@@ -26,10 +27,8 @@ export default function DashboardPage() {
   const handlePrediction = async (data: any) => {
     setLoading(true)
     try {
-      // Simulate AI agent processing
       await new Promise((resolve) => setTimeout(resolve, 2000))
 
-      // Call prediction API
       const response = await fetch("/api/predict", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -38,9 +37,8 @@ export default function DashboardPage() {
 
       if (response.ok) {
         const result = await response.json()
-        // Store results in sessionStorage
+        sessionStorage.removeItem(RISK_CONSULT_DONE_STORAGE_KEY)
         sessionStorage.setItem("predictionResults", JSON.stringify(result))
-        // Navigate to dedicated results page
         router.push("/results")
       }
     } catch (error) {

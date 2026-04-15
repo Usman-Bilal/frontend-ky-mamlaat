@@ -203,6 +203,139 @@ textarea:focus-visible {
   box-shadow: 0 0 0 2px oklch(0.2 0 0), 0 0 0 4px oklch(0.65 0.14 180);
 }
 
+/* Imaging analysis (/scan) — “Consult with AI” loading */
+@keyframes scan-consult-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes scan-consult-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes scan-consult-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.scan-consult-glow-ring {
+  animation: scan-consult-glow 2s ease-in-out infinite;
+}
+
+.scan-consult-orbit-slow {
+  animation: scan-consult-orbit 10s linear infinite;
+}
+
+.scan-consult-shimmer-text {
+  background: linear-gradient(
+    90deg,
+    oklch(0.55 0.12 180),
+    oklch(0.7 0.14 200),
+    oklch(0.55 0.12 180)
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: scan-consult-shimmer 2.5s linear infinite;
+}
+
+/* Floating health assistant — motion */
+@keyframes health-assistant-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes health-assistant-fab-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 4px 24px oklch(0.45 0.14 180 / 0.45),
+      0 0 0 0 oklch(0.55 0.14 190 / 0.35);
+  }
+  50% {
+    box-shadow:
+      0 8px 32px oklch(0.45 0.14 180 / 0.55),
+      0 0 0 10px oklch(0.55 0.14 190 / 0);
+  }
+}
+
+@keyframes health-assistant-shimmer-bg {
+  0% {
+    transform: translateX(-40%) skewX(-12deg);
+  }
+  100% {
+    transform: translateX(140%) skewX(-12deg);
+  }
+}
+
+.health-assistant-msg-in {
+  animation: health-assistant-msg-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.health-assistant-fab-glow {
+  animation: health-assistant-fab-glow 2.8s ease-in-out infinite;
+}
+
+.health-assistant-header-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.health-assistant-header-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(
+    105deg,
+    transparent,
+    oklch(1 0 0 / 0.12),
+    transparent
+  );
+  animation: health-assistant-shimmer-bg 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .health-assistant-msg-in,
+  .health-assistant-fab-glow,
+  .health-assistant-header-shimmer::after {
+    animation: none !important;
+  }
+
+  .health-assistant-msg-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .health-assistant-fab-glow {
+    box-shadow: 0 4px 24px oklch(0.45 0.14 180 / 0.35);
+  }
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 10px;

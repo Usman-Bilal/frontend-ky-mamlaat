@@ -1,6 +1,7 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
 import Image from "next/image"
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
@@ -22,6 +23,9 @@ import {
   ChevronRight
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { ScanAiConsult } from "@/components/scan-ai-consult"
+import { SpecialistBookingCta } from "@/components/specialist-booking-cta"
+import { getCurrentUser } from "@/lib/auth"
 
 type ProbabilityRow = {
   class: string
@@ -42,12 +46,26 @@ type ScanResult = {
 const ACCEPT = "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
 
 export default function ScanPage() {
+  const router = useRouter()
+  const [user, setUser] = useState<ReturnType<typeof getCurrentUser>>(null)
+
+  useEffect(() => {
+    const currentUser = getCurrentUser()
+    if (!currentUser) {
+      router.replace("/signin")
+      return
+    }
+    setUser(currentUser)
+  }, [router])
+
   const [file, setFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [dragActive, setDragActive] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<ScanResult | null>(null)
+  const [consultResetKey, setConsultResetKey] = useState(0)
+  const [imagingConsultDone, setImagingConsultDone] = useState(false)
 
   const resetPreview = useCallback(() => {
     if (previewUrl) URL.revokeObjectURL(previewUrl)
@@ -90,6 +108,7 @@ export default function ScanPage() {
         return
       }
       setResult(json as ScanResult)
+      setImagingConsultDone(false)
     } catch {
       setError("Network error. Check your connection and try again.")
       setResult(null)
@@ -104,6 +123,8 @@ export default function ScanPage() {
     setPreviewUrl(null)
     setResult(null)
     setError(null)
+    setImagingConsultDone(false)
+    setConsultResetKey((k) => k + 1)
   }, [resetPreview])
 
   const onDrop = useCallback(
@@ -117,6 +138,10 @@ export default function ScanPage() {
   )
 
   const malignant = result?.category === "Malignant"
+
+  if (!user) {
+    return null
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50">
@@ -132,7 +157,7 @@ export default function ScanPage() {
               <span className="text-sm font-medium">AI-Powered Image Classification</span>
             </div>
             <h1 className="mb-6 text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl">
-              Breast Scan Analysis
+              Breast imaging analysis
             </h1>
             <p className="mx-auto max-w-3xl text-lg text-teal-50 md:text-xl">
               Advanced deep learning model trained on thousands of mammogram images to classify lesions with 
@@ -359,8 +384,9 @@ export default function ScanPage() {
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
             <div className="mb-8 flex items-center justify-between">
               <div>
-                <h2 className="text-3xl font-bold text-gray-900">Analysis Complete</h2>
-                <p className="mt-1 text-gray-600">AI classification results for your scan</p>
+                <p className="text-sm font-semibold uppercase tracking-wide text-teal-600">Step 1 · Prediction</p>
+                <h2 className="text-3xl font-bold text-gray-900">Analysis complete</h2>
+                <p className="mt-1 text-gray-600">Classifier output for your image</p>
               </div>
               <Button
                 variant="outline"
@@ -464,6 +490,20 @@ export default function ScanPage() {
                     </div>
                   </div>
                 </div>
+
+                <div id="scan-consult" className="scroll-mt-24">
+                  <ScanAiConsult
+                    result={result}
+                    resetSignal={consultResetKey}
+                    onConsultSuccess={() => setImagingConsultDone(true)}
+                  />
+                </div>
+
+                {imagingConsultDone && (
+                  <div className="mt-8">
+                    <SpecialistBookingCta />
+                  </div>
+                )}
               </div>
 
               {/* Sidebar Info */}
@@ -515,20 +555,25 @@ export default function ScanPage() {
                 <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-teal-50 to-cyan-50 shadow-xl ring-1 ring-teal-100">
                   <div className="p-6">
                     <h4 className="mb-3 font-semibold text-gray-900">Next Steps</h4>
-                    <ul className="space-y-2 text-sm text-gray-700">
-                      <li className="flex items-start gap-2">
-                        <ChevronRight className="mt-0.5 h-4 w-4 flex-shrink-0 text-teal-600" />
-                        <span>Consult with your healthcare provider</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <ChevronRight className="mt-0.5 h-4 w-4 flex-shrink-0 text-teal-600" />
-                        <span>Share results with your specialist</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <ChevronRight className="mt-0.5 h-4 w-4 flex-shrink-0 text-teal-600" />
-                        <span>Follow recommended screening schedule</span>
-                      </li>
-                    </ul>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="mb-4 w-full border-teal-300 bg-white/80 text-teal-800 hover:bg-teal-50"
+                      onClick={() =>
+                        document.getElementById("scan-consult")?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "start",
+                        })
+                      }
+                    >
+                      <Sparkles className="mr-2 h-4 w-4" />
+                      Consult with AI
+                    </Button>
+                    <ol className="list-decimal space-y-2 pl-5 text-sm text-gray-700">
+                      <li>Review prediction (step 1).</li>
+                      <li>Run AI consultation (step 2).</li>
+                      <li>Consult a Medical Specialist when you are ready (step 3).</li>
+                    </ol>
                   </div>
                 </div>
               </div>
