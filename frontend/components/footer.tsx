@@ -1,9 +1,17 @@
 "use client"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 
 export function Footer() {
+  const pathname = usePathname()
+  const workspaceHref = pathname.startsWith("/patient")
+    ? "/patient#workspace"
+    : pathname.startsWith("/professional") || pathname.startsWith("/healthcare")
+      ? "/healthcare#workspace"
+      : "/#workspace"
+
   return (
-    <footer className="bg-gray-900 text-gray-100 py-16 px-4">
+    <footer className="border-t border-slate-800 bg-gray-900 py-16 text-gray-100 dark:border-slate-950 dark:bg-black px-4">
       <div className="max-w-7xl mx-auto">
         {/* Medical Disclaimer */}
         <div className="bg-teal-900/30 border border-teal-700 rounded-2xl p-6 mb-12">
@@ -33,7 +41,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/#workspace" className="hover:text-teal-400 transition">
+                <Link href={workspaceHref} className="hover:text-teal-400 transition">
                   Workspace
                 </Link>
               </li>

@@ -24,6 +24,10 @@ export default function SignUpPage() {
     dateOfBirth: "",
     gender: "",
     phone: "",
+    specialty: "",
+    hospital: "",
+    experienceYears: "",
+    fee: "",
   })
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
@@ -58,18 +62,37 @@ export default function SignUpPage() {
         return
       }
 
+      if (formData.role === "healthcare" && (!formData.specialty.trim() || !formData.hospital.trim())) {
+        setError("Healthcare accounts require specialty and hospital / practice name")
+        setLoading(false)
+        return
+      }
+
+      const payload: Record<string, unknown> = {
+        email: formData.email,
+        password: formData.password,
+        name: formData.name,
+        role: formData.role,
+        dateOfBirth: formData.dateOfBirth || undefined,
+        gender: formData.gender || undefined,
+        phone: formData.phone || undefined,
+      }
+      if (formData.role === "healthcare") {
+        payload.specialty = formData.specialty
+        payload.hospital = formData.hospital
+        if (formData.experienceYears.trim()) {
+          payload.experienceYears = Number.parseInt(formData.experienceYears, 10)
+        }
+        if (formData.fee.trim()) {
+          payload.fee = Number.parseFloat(formData.fee)
+        }
+      }
+
       const res = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: formData.email,
-          password: formData.password,
-          name: formData.name,
-          role: formData.role,
-          dateOfBirth: formData.dateOfBirth || undefined,
-          gender: formData.gender || undefined,
-          phone: formData.phone || undefined,
-        }),
+        credentials: "include",
+        body: JSON.stringify(payload),
       })
 
       const data = await res.json().catch(() => ({}))
@@ -81,10 +104,11 @@ export default function SignUpPage() {
 
       if (data.user) {
         setCurrentUser(data.user)
-        router.push("/")
-        setTimeout(() => {
-          document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth", block: "start" })
-        }, 100)
+        if (data.user.role === "healthcare") {
+          router.push("/healthcare")
+        } else {
+          router.push("/patient")
+        }
       } else {
         setError("Unexpected response from server")
       }
@@ -104,7 +128,7 @@ export default function SignUpPage() {
         <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
         Back to Home
       </Link>
-      <Card className="w-full max-w-md shadow-2xl border-slate-200 dark:border-slate-700">
+      <Card className="w-full max-w-lg shadow-2xl border-slate-200 dark:border-slate-700">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">Create Account</CardTitle>
           <CardDescription>Join our breast cancer risk prediction platform</CardDescription>
@@ -154,6 +178,67 @@ export default function SignUpPage() {
                 </SelectContent>
               </Select>
             </div>
+
+            {formData.role === "healthcare" && (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="specialty">Clinical specialty *</Label>
+                  <Input
+                    id="specialty"
+                    value={formData.specialty}
+                    onChange={(e) => handleChange("specialty", e.target.value)}
+                    placeholder="e.g. Breast Oncologist"
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="hospital">Hospital or practice *</Label>
+                  <Input
+                    id="hospital"
+                    value={formData.hospital}
+                    onChange={(e) => handleChange("hospital", e.target.value)}
+                    placeholder="Organization name"
+                    required
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="experienceYears">Years of experience</Label>
+                    <Input
+                      id="experienceYears"
+                      type="number"
+                      min={0}
+                      max={60}
+                      value={formData.experienceYears}
+                      onChange={(e) => handleChange("experienceYears", e.target.value)}
+                      placeholder="e.g. 12"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="fee">Consultation fee (Rs.)</Label>
+                    <Input
+                      id="fee"
+                      type="number"
+                      min={0}
+                      step="100"
+                      value={formData.fee}
+                      onChange={(e) => handleChange("fee", e.target.value)}
+                      placeholder="e.g. 5000"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="hcpPhone">Contact phone</Label>
+                  <Input
+                    id="hcpPhone"
+                    type="tel"
+                    value={formData.phone}
+                    onChange={(e) => handleChange("phone", e.target.value)}
+                    placeholder="+1 (555) 123-4567"
+                  />
+                </div>
+              </>
+            )}
 
             {formData.role === "patient" && (
               <>

@@ -27,7 +27,7 @@ const LOADING_LINES = [
 type Props = {
   result: ScanResultForConsult
   resetSignal: number
-  onConsultSuccess?: () => void
+  onConsultSuccess?: (report: ConsultationReport) => void
 }
 
 export function ScanAiConsult({ result, resetSignal, onConsultSuccess }: Props) {
@@ -92,7 +92,7 @@ export function ScanAiConsult({ result, resetSignal, onConsultSuccess }: Props) 
         } else {
           setLlmMeta(null)
         }
-        onConsultSuccess?.()
+        onConsultSuccess?.(data.report as ConsultationReport)
       } else {
         setError("Unexpected response from server.")
       }

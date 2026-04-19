@@ -14,6 +14,9 @@ node_modules/
 frontend/prisma/*.db
 frontend/prisma/*.db-journal
 
+# Patient scan files (local dev)
+frontend/.data/
+
 # Python backend
 backend/__pycache__/
 backend/.venv/

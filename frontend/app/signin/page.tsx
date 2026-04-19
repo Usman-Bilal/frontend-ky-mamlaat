@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { setCurrentUser } from "@/lib/auth"
-import { AlertCircle, Home, ArrowLeft } from "lucide-react"
+import { AlertCircle, ArrowLeft } from "lucide-react"
 
 export default function SignInPage() {
   const router = useRouter()
@@ -35,6 +35,7 @@ export default function SignInPage() {
       const res = await fetch("/api/auth/signin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ email, password }),
       })
 
@@ -47,10 +48,11 @@ export default function SignInPage() {
 
       if (data.user) {
         setCurrentUser(data.user)
-        router.push("/")
-        setTimeout(() => {
-          document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth", block: "start" })
-        }, 100)
+        if (data.user.role === "healthcare") {
+          router.push("/healthcare")
+        } else {
+          router.push("/patient")
+        }
       } else {
         setError("Unexpected response from server")
       }

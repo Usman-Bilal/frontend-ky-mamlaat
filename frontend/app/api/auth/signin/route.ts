@@ -3,6 +3,7 @@ import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { verifyPassword } from "@/lib/password"
 import { prismaUserToPublic } from "@/lib/db-user"
+import { buildSessionCookie } from "@/lib/session"
 
 const signinSchema = z.object({
   email: z.string().email(),
@@ -25,7 +26,10 @@ export async function POST(request: Request) {
   const { email, password } = parsed.data
   const normalizedEmail = email.trim().toLowerCase()
 
-  const user = await prisma.user.findUnique({ where: { email: normalizedEmail } })
+  const user = await prisma.user.findUnique({
+    where: { email: normalizedEmail },
+    include: { healthcareProfile: true },
+  })
   if (!user) {
     return NextResponse.json({ error: "Invalid email or password" }, { status: 401 })
   }
@@ -35,5 +39,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid email or password" }, { status: 401 })
   }
 
-  return NextResponse.json({ user: prismaUserToPublic(user) })
+  const publicUser = prismaUserToPublic(user)
+  const res = NextResponse.json({ user: publicUser })
+  const cookie = await buildSessionCookie(user.id, publicUser.role)
+  res.cookies.set(cookie.name, cookie.value, cookie.options)
+  return res
 }

@@ -1,6 +1,5 @@
 "use client"
 import { useRouter } from "next/navigation"
-import { Navigation } from "@/components/navigation"
 import { ArrowLeft, BarChart3, Zap, TrendingUp, AlertCircle, Activity } from "lucide-react"
 import {
   BarChart,
@@ -26,8 +25,6 @@ export default function AnalysisPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
-      <Navigation />
-
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-4">
         <button
           onClick={handleBack}

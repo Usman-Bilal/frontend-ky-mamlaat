@@ -1,6 +1,5 @@
 "use client"
 import { useRouter } from "next/navigation"
-import { Navigation } from "@/components/navigation"
 import { ArrowLeft, Download } from "lucide-react"
 import {
   LineChart,
@@ -30,8 +29,6 @@ export default function PredictionPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
-      <Navigation />
-
       {/* Back Button */}
       <div className="max-w-6xl mx-auto px-4 py-4">
         <button

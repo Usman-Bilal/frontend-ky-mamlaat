@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { getSessionUser } from "@/lib/server-auth"
 
 // Quantum-inspired algorithm components
 class QuantumInspiredClassifier {
@@ -94,8 +95,9 @@ function generateRecommendations(riskLevel: string, riskFactors: string[]) {
 
 export async function POST(request: NextRequest) {
   try {
+    const sessionUser = await getSessionUser(request)
     const raw = (await request.json()) as Record<string, unknown>
-    const userId = typeof raw.userId === "string" && raw.userId.length > 0 ? raw.userId : undefined
+    const userId = sessionUser?.role === "patient" ? sessionUser.id : undefined
     const formData = { ...raw }
     delete formData.userId
 

@@ -2,54 +2,45 @@ import Link from "next/link"
 
 export function ParallaxLeadershipSection() {
   return (
-    <section className="relative w-full" style={{ minHeight: "420px" }}>
-      {/* Parallax background image - sharp, no blur */}
+    <section className="relative min-h-[420px] w-full overflow-hidden">
       <div
-        className="absolute inset-0 bg-cover bg-center bg-fixed md:bg-fixed bg-scroll"
+        className="absolute inset-0 bg-cover bg-center bg-scroll md:bg-fixed"
         style={{
           backgroundImage: "url('/images/parallax-lab.jpg')",
         }}
-        aria-hidden="true"
+        aria-hidden
       />
 
-      {/* Dark teal overlay - 55% height only, pure rgba, no blur */}
       <div
-        className="absolute inset-x-0 top-0"
-        style={{
-          height: "55%",
-          backgroundColor: "rgba(0, 77, 84, 0.85)",
-        }}
-        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-teal-950/55 to-slate-950/75"
+        aria-hidden
       />
 
-      {/* Centered content */}
-      <div className="relative z-10 flex flex-col items-center justify-center text-center px-6 py-28 md:py-36 lg:py-44 font-sans">
-        <h2
-          className="text-3xl md:text-4xl lg:text-5xl text-white mb-5 tracking-tight text-balance"
-          style={{ fontWeight: 600 }}
-        >
-          Ready to Get Started?
+      <div className="relative z-10 flex min-h-[420px] flex-col items-center justify-center px-6 py-24 text-center md:py-32">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-teal-200/90">Clinical workflow</p>
+        <h2 className="mb-5 max-w-3xl text-balance text-3xl font-semibold tracking-tight text-white md:text-4xl lg:text-5xl">
+          Ready when you are
         </h2>
 
-        <p
-          className="text-base md:text-lg leading-relaxed mb-10 max-w-2xl"
-          style={{ fontWeight: 400, color: "rgba(255, 255, 255, 0.85)" }}
-        >
-          Upload your mammogram or breast imaging for AI classification, or use the home workspace for report-based
-          risk assessment.
+        <p className="mb-10 max-w-2xl text-pretty text-base leading-relaxed text-white/85 md:text-lg">
+          Create an account to run imaging classification, optional report analysis, and specialist discovery—in one
+          guided path instead of scattered tabs.
         </p>
 
-        <Link
-          href="/scan"
-          className="inline-flex items-center justify-center px-10 py-3.5 text-base font-semibold transition-colors duration-300 hover:bg-slate-100"
-          style={{
-            backgroundColor: "#ffffff",
-            color: "#0e9aa7",
-            borderRadius: "0px",
-          }}
-        >
-          Upload your scan
-        </Link>
+        <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center">
+          <Link
+            href="/signup"
+            className="inline-flex min-w-[200px] items-center justify-center rounded-full bg-white px-8 py-3.5 text-base font-semibold text-teal-800 shadow-lg transition hover:bg-teal-50"
+          >
+            Create free account
+          </Link>
+          <Link
+            href="/signin"
+            className="inline-flex min-w-[200px] items-center justify-center rounded-full border border-white/35 bg-white/10 px-8 py-3.5 text-base font-semibold text-white backdrop-blur-sm transition hover:bg-white/15"
+          >
+            Sign in
+          </Link>
+        </div>
       </div>
     </section>
   )

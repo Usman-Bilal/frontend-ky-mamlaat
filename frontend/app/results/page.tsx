@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation"
 import { ResultsPanel } from "@/components/results-panel"
 import { MedicalReportRiskConsult } from "@/components/medical-report-risk-consult"
 import { SpecialistBookingCta } from "@/components/specialist-booking-cta"
-import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { ArrowLeft, Sparkles } from "lucide-react"
 import type { MedicalReportConsultRequest } from "@/lib/medical-report-consult"
 import { RISK_CONSULT_DONE_STORAGE_KEY } from "@/lib/medical-report-consult"
+import { getCurrentUser } from "@/lib/auth"
+import { postClinicalRecord } from "@/lib/clinical-records-client"
+import type { ConsultationReport } from "@/lib/scan-consultation"
 
 type ResultsShape = {
   riskLevel: "low" | "medium" | "high"
@@ -29,6 +31,11 @@ export default function ResultsPage() {
   const [specialistUnlocked, setSpecialistUnlocked] = useState(false)
 
   useEffect(() => {
+    const u = getCurrentUser()
+    if (u?.role === "healthcare") {
+      router.replace("/healthcare")
+      return
+    }
     const storedResults = sessionStorage.getItem("predictionResults")
     if (!storedResults) {
       router.push("/medical-report-analysis")
@@ -54,9 +61,14 @@ export default function ResultsPage() {
     }
   }, [results])
 
-  const onRiskConsultSuccess = () => {
+  const onRiskConsultSuccess = (report: ConsultationReport) => {
     sessionStorage.setItem(RISK_CONSULT_DONE_STORAGE_KEY, "1")
     setSpecialistUnlocked(true)
+    void postClinicalRecord({
+      type: "medical_report_consult",
+      title: "Medical report AI consultation",
+      summary: report,
+    })
   }
 
   if (!results || !consultPayload) {
@@ -72,7 +84,6 @@ export default function ResultsPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-slate-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-      <Navigation />
       <div className="mx-auto max-w-6xl px-4 py-6 pb-24 md:px-6 md:py-12">
         <div className="mb-6 flex items-center justify-between md:mb-8">
           <button

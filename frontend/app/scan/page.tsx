@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
-import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -26,6 +25,7 @@ import { cn } from "@/lib/utils"
 import { ScanAiConsult } from "@/components/scan-ai-consult"
 import { SpecialistBookingCta } from "@/components/specialist-booking-cta"
 import { getCurrentUser } from "@/lib/auth"
+import { postClinicalRecord } from "@/lib/clinical-records-client"
 
 type ProbabilityRow = {
   class: string
@@ -53,6 +53,10 @@ export default function ScanPage() {
     const currentUser = getCurrentUser()
     if (!currentUser) {
       router.replace("/signin")
+      return
+    }
+    if (currentUser.role === "healthcare") {
+      router.replace("/healthcare")
       return
     }
     setUser(currentUser)
@@ -100,15 +104,48 @@ export default function ScanPage() {
     try {
       const body = new FormData()
       body.append("file", file)
-      const res = await fetch("/api/scan", { method: "POST", body })
+      const res = await fetch("/api/scan", { method: "POST", body, credentials: "include" })
       const json = await res.json()
       if (!res.ok) {
         setError(typeof json.error === "string" ? json.error : "Prediction failed.")
         setResult(null)
         return
       }
-      setResult(json as ScanResult)
+      const r = json as ScanResult
+      setResult(r)
       setImagingConsultDone(false)
+
+      let artifactId: string | undefined
+      if (file) {
+        try {
+          const upBody = new FormData()
+          upBody.append("file", file)
+          const upRes = await fetch("/api/patient/scan-artifact", {
+            method: "POST",
+            body: upBody,
+            credentials: "include",
+          })
+          const upJson = (await upRes.json().catch(() => ({}))) as { artifactId?: string }
+          if (upRes.ok && typeof upJson.artifactId === "string") {
+            artifactId = upJson.artifactId
+          }
+        } catch {
+          // still save classification without image
+        }
+      }
+
+      void postClinicalRecord({
+        type: "scan_result",
+        title: `Imaging classification: ${r.class_label}`,
+        summary: {
+          ...(artifactId ? { artifactId } : {}),
+          category: r.category,
+          class_label: r.class_label,
+          confidence: r.confidence,
+          probabilities: (r.probabilities ?? []).slice(0, 6),
+          mock_mode: r.mock_mode,
+        },
+      })
     } catch {
       setError("Network error. Check your connection and try again.")
       setResult(null)
@@ -144,9 +181,7 @@ export default function ScanPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50">
-      <Navigation />
-
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
       {/* Hero Section */}
       <div className="relative overflow-hidden bg-gradient-to-br from-teal-600 via-cyan-600 to-teal-700 py-16 md:py-24">
         <div className="absolute inset-0 bg-grid-white/10 [mask-image:linear-gradient(0deg,transparent,black)]" />
@@ -495,7 +530,14 @@ export default function ScanPage() {
                   <ScanAiConsult
                     result={result}
                     resetSignal={consultResetKey}
-                    onConsultSuccess={() => setImagingConsultDone(true)}
+                    onConsultSuccess={(report) => {
+                      setImagingConsultDone(true)
+                      void postClinicalRecord({
+                        type: "scan_ai_consult",
+                        title: "Imaging AI consultation",
+                        summary: report,
+                      })
+                    }}
                   />
                 </div>
 

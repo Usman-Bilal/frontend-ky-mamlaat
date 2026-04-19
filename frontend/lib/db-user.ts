@@ -1,7 +1,10 @@
-import type { User as PrismaUser } from "@prisma/client"
+import type { HealthcareProfile, User as PrismaUser } from "@prisma/client"
 import type { User } from "@/lib/auth"
+import { healthcareProfileToPublic } from "@/lib/healthcare-profile-map"
 
-export function prismaUserToPublic(u: PrismaUser): User {
+export function prismaUserToPublic(
+  u: PrismaUser & { healthcareProfile?: HealthcareProfile | null },
+): User {
   let medicalHistory: string[] | undefined
   if (u.medicalHistory) {
     try {
@@ -22,5 +25,6 @@ export function prismaUserToPublic(u: PrismaUser): User {
     address: u.address ?? undefined,
     medicalHistory,
     createdAt: u.createdAt.toISOString(),
+    healthcareProfile: u.healthcareProfile ? healthcareProfileToPublic(u.healthcareProfile) : undefined,
   }
 }

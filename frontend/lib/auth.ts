@@ -1,4 +1,19 @@
 // Client-side session (user payload comes from API after SQLite-backed auth)
+export interface HealthcareProfilePublic {
+  specialty: string
+  hospital: string
+  experienceYears: number
+  fee: number
+  rating: number
+  bio?: string
+  address?: string
+  languages: string[]
+  qualifications: string[]
+  schedule: { day: string; slots: string[] }[]
+  available: boolean
+  nextSlotNote?: string | null
+}
+
 export interface User {
   id: string
   email: string
@@ -10,6 +25,7 @@ export interface User {
   address?: string
   medicalHistory?: string[]
   createdAt: string
+  healthcareProfile?: HealthcareProfilePublic
 }
 
 export const AUTH_STORAGE_KEY = "breastcancer_auth_user"

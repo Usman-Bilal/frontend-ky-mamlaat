@@ -1,20 +1,43 @@
 "use client"
-import { useState } from "react"
+
+import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { Navigation } from "@/components/navigation"
 import { ArrowLeft, Star, MapPin, Calendar } from "lucide-react"
-import { dummyDoctors } from "@/lib/dummy-data"
+import type { DirectoryDoctor } from "@/lib/directory-doctor"
 
 export default function RecommendationsPage() {
   const router = useRouter()
+  const [doctors, setDoctors] = useState<DirectoryDoctor[]>([])
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [specialty, setSpecialty] = useState("All")
   const [availability, setAvailability] = useState("All")
   const [searchQuery, setSearchQuery] = useState("")
 
-  const specialties = ["All", "Breast Oncologist", "Radiologist", "Surgeon", "General Physician"]
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      const res = await fetch("/api/healthcare/directory", { credentials: "include" })
+      const data = await res.json().catch(() => ({}))
+      if (cancelled) return
+      if (!res.ok) {
+        setLoadError(typeof data.error === "string" ? data.error : "Could not load specialists")
+        return
+      }
+      setDoctors(Array.isArray(data.doctors) ? data.doctors : [])
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
-  const filteredDoctors = dummyDoctors.filter((doctor) => {
+  const specialties = useMemo(() => {
+    const set = new Set<string>()
+    for (const d of doctors) set.add(d.specialty)
+    return ["All", ...[...set].sort()]
+  }, [doctors])
+
+  const filteredDoctors = doctors.filter((doctor) => {
     const matchSpecialty = specialty === "All" || doctor.specialty === specialty
     const matchAvailability =
       availability === "All" || (availability === "Available" ? doctor.available : !doctor.available)
@@ -26,39 +49,46 @@ export default function RecommendationsPage() {
     router.push("/results")
   }
 
+  const nameInitial = (name: string) => {
+    const parts = name.trim().split(/\s+/).filter(Boolean)
+    if (parts.length >= 2) return (parts[parts.length - 1]![0] ?? "?").toUpperCase()
+    return (parts[0]?.[0] ?? "?").toUpperCase()
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
-      <Navigation />
-
-      {/* Back Button */}
-      <div className="max-w-6xl mx-auto px-4 py-4">
+      <div className="mx-auto max-w-6xl px-4 py-4">
         <button
+          type="button"
           onClick={handleBack}
-          className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-6 font-medium hover:underline transition-colors"
+          className="mb-6 inline-flex items-center gap-2 font-medium text-blue-600 transition-colors hover:text-blue-700 hover:underline"
         >
           <ArrowLeft size={18} />
           Back to Results
         </button>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
-        {/* Header */}
+      <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
         <div>
-          <h1 className="text-4xl font-bold mb-2 text-slate-900 dark:text-white">Recommended Specialists</h1>
-          <p className="text-slate-600 dark:text-slate-400 text-lg">
-            Find and consult with qualified healthcare professionals
+          <h1 className="mb-2 text-4xl font-bold text-slate-900 dark:text-white">Recommended Specialists</h1>
+          <p className="text-lg text-slate-600 dark:text-slate-400">
+            Registered healthcare professionals in this app (database-backed directory).
           </p>
         </div>
 
-        {/* Filters */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-6 shadow-sm">
-          {/* Specialty Filter */}
+        {loadError && (
+          <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            {loadError}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-4 rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800 md:grid-cols-3">
           <div>
-            <label className="block text-sm font-medium mb-2 text-slate-900 dark:text-white">Specialty</label>
+            <label className="mb-2 block text-sm font-medium text-slate-900 dark:text-white">Specialty</label>
             <select
               value={specialty}
               onChange={(e) => setSpecialty(e.target.value)}
-              className="w-full px-4 py-2 border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white"
+              className="w-full rounded-lg border border-slate-200 bg-white px-4 py-2 text-slate-900 dark:border-slate-600 dark:bg-slate-700 dark:text-white"
             >
               {specialties.map((spec) => (
                 <option key={spec} value={spec}>
@@ -68,13 +98,12 @@ export default function RecommendationsPage() {
             </select>
           </div>
 
-          {/* Availability Filter */}
           <div>
-            <label className="block text-sm font-medium mb-2 text-slate-900 dark:text-white">Availability</label>
+            <label className="mb-2 block text-sm font-medium text-slate-900 dark:text-white">Availability</label>
             <select
               value={availability}
               onChange={(e) => setAvailability(e.target.value)}
-              className="w-full px-4 py-2 border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white"
+              className="w-full rounded-lg border border-slate-200 bg-white px-4 py-2 text-slate-900 dark:border-slate-600 dark:bg-slate-700 dark:text-white"
             >
               <option value="All">All</option>
               <option value="Available">Available Today</option>
@@ -82,37 +111,34 @@ export default function RecommendationsPage() {
             </select>
           </div>
 
-          {/* Search */}
           <div>
-            <label className="block text-sm font-medium mb-2 text-slate-900 dark:text-white">Search by Name</label>
+            <label className="mb-2 block text-sm font-medium text-slate-900 dark:text-white">Search by Name</label>
             <input
               type="text"
-              placeholder="Dr. Name..."
+              placeholder="Name…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full px-4 py-2 border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-400"
+              className="w-full rounded-lg border border-slate-200 bg-white px-4 py-2 text-slate-900 placeholder-slate-400 dark:border-slate-600 dark:bg-slate-700 dark:text-white"
             />
           </div>
         </div>
 
-        {/* Doctor Cards Grid */}
         {filteredDoctors.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {filteredDoctors.map((doctor) => (
               <div
                 key={doctor.id}
-                className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden hover:shadow-lg transition-all"
+                className="overflow-hidden rounded-lg border border-slate-200 bg-white transition-all hover:shadow-lg dark:border-slate-700 dark:bg-slate-800"
               >
                 <div className="p-6">
-                  {/* Header with avatar */}
-                  <div className="flex gap-4 mb-4">
-                    <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-500 rounded-lg flex items-center justify-center text-2xl font-bold text-white">
-                      {doctor.name.split(" ")[1][0]}
+                  <div className="mb-4 flex gap-4">
+                    <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 text-2xl font-bold text-white">
+                      {nameInitial(doctor.name)}
                     </div>
-                    <div className="flex-1">
+                    <div className="min-w-0 flex-1">
                       <h3 className="text-lg font-bold text-slate-900 dark:text-white">{doctor.name}</h3>
-                      <p className="text-blue-600 dark:text-blue-400 font-medium text-sm">{doctor.specialty}</p>
-                      <div className="flex items-center gap-1 mt-1">
+                      <p className="text-sm font-medium text-blue-600 dark:text-blue-400">{doctor.specialty}</p>
+                      <div className="mt-1 flex items-center gap-1">
                         <div className="flex">
                           {[...Array(5)].map((_, i) => (
                             <Star
@@ -126,15 +152,14 @@ export default function RecommendationsPage() {
                             />
                           ))}
                         </div>
-                        <span className="text-sm text-slate-600 dark:text-slate-400 ml-1">{doctor.rating}</span>
+                        <span className="ml-1 text-sm text-slate-600 dark:text-slate-400">{doctor.rating}</span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Details */}
-                  <div className="space-y-2 mb-4 text-sm text-slate-700 dark:text-slate-300">
+                  <div className="mb-4 space-y-2 text-sm text-slate-700 dark:text-slate-300">
                     <div className="flex items-start gap-2">
-                      <MapPin size={16} className="text-slate-500 dark:text-slate-400 mt-0.5" />
+                      <MapPin size={16} className="mt-0.5 flex-shrink-0 text-slate-500 dark:text-slate-400" />
                       <span>{doctor.hospital}</span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -143,32 +168,41 @@ export default function RecommendationsPage() {
                     </div>
                   </div>
 
-                  {/* Availability Badge */}
-                  <div className="flex items-center justify-between mb-4">
+                  <div className="mb-4 flex items-center justify-between">
                     <div>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Next Available</p>
-                      <p className="font-semibold text-slate-900 dark:text-white">{doctor.nextSlot}</p>
+                      <p className="mb-1 text-xs text-slate-600 dark:text-slate-400">Next availability</p>
+                      <p className="font-semibold text-slate-900 dark:text-white">
+                        {doctor.nextSlotNote?.trim() || "See schedule"}
+                      </p>
                     </div>
                     <span
-                      className={`px-3 py-1 rounded-full text-sm font-medium ${
+                      className={`rounded-full px-3 py-1 text-sm font-medium ${
                         doctor.available
-                          ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                          : "bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-400"
+                          ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                          : "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-400"
                       }`}
                     >
                       {doctor.available ? "Available" : "Unavailable"}
                     </span>
                   </div>
 
-                  {/* Consultation Fee */}
-                  <div className="mb-4 pb-4 border-b border-slate-200 dark:border-slate-700">
-                    <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Consultation Fee</p>
+                  <div className="mb-4 border-b border-slate-200 pb-4 dark:border-slate-700">
+                    <p className="mb-1 text-xs text-slate-600 dark:text-slate-400">Consultation Fee</p>
                     <p className="text-xl font-bold text-slate-900 dark:text-white">Rs. {doctor.fee.toLocaleString()}</p>
                   </div>
 
-                  {/* View Profile Button */}
                   <Link href={`/recommendations/${doctor.id}`}>
-                    <button className="w-full px-4 py-2 text-white rounded-lg font-medium transition-all" style={{ backgroundColor: "#0097a9" }} onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#007a8a")} onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#0097a9")}>
+                    <button
+                      type="button"
+                      className="w-full rounded-lg px-4 py-2 font-medium text-white transition-all"
+                      style={{ backgroundColor: "#0097a9" }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = "#007a8a"
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = "#0097a9"
+                      }}
+                    >
                       View Profile
                     </button>
                   </Link>
@@ -177,8 +211,12 @@ export default function RecommendationsPage() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg">
-            <p className="text-slate-600 dark:text-slate-400 text-lg">No doctors found matching your criteria</p>
+          <div className="rounded-lg border border-slate-200 bg-white py-12 text-center dark:border-slate-700 dark:bg-slate-800">
+            <p className="text-lg text-slate-600 dark:text-slate-400">
+              {doctors.length === 0 && !loadError
+                ? "No specialists in the database yet. Run `npm run db:seed` to load demo providers."
+                : "No doctors found matching your criteria"}
+            </p>
           </div>
         )}
       </div>

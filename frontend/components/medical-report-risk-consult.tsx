@@ -17,7 +17,7 @@ const LOADING_LINES = [
 type Props = {
   payload: MedicalReportConsultRequest
   resetSignal: number
-  onConsultSuccess?: () => void
+  onConsultSuccess?: (report: ConsultationReport) => void
 }
 
 export function MedicalReportRiskConsult({ payload, resetSignal, onConsultSuccess }: Props) {
@@ -76,7 +76,7 @@ export function MedicalReportRiskConsult({ payload, resetSignal, onConsultSucces
         } else {
           setLlmMeta(null)
         }
-        onConsultSuccess?.()
+        onConsultSuccess?.(data.report as ConsultationReport)
       } else {
         setError("Unexpected response from server.")
       }

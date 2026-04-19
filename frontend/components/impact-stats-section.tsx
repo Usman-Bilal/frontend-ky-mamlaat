@@ -83,21 +83,16 @@ export function ImpactStatsSection() {
   }, [])
 
   return (
-    <section className="py-20 px-4 bg-white" ref={sectionRef}>
-      <div className="max-w-6xl mx-auto">
+    <section className="bg-white px-4 py-20 dark:bg-slate-950" ref={sectionRef}>
+      <div className="mx-auto max-w-6xl">
         {/* Card */}
-        <div
-          className="rounded-3xl px-8 py-16 md:px-16 md:py-20 border border-slate-200 shadow-sm"
-          style={{
-            background: "#ffffff",
-          }}
-        >
+        <div className="rounded-3xl border border-slate-200 bg-white px-8 py-16 shadow-sm dark:border-slate-700 dark:bg-slate-900/80 md:px-16 md:py-20">
           {/* Heading */}
-          <div className="text-center mb-14">
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3 text-balance">
+          <div className="mb-14 text-center">
+            <h2 className="mb-3 text-balance text-3xl font-bold text-slate-900 dark:text-white md:text-4xl">
               CancerPredict AI in Impact
             </h2>
-            <p className="text-slate-500 text-base md:text-lg">
+            <p className="text-base text-slate-500 dark:text-slate-400 md:text-lg">
               Trusted by healthcare professionals worldwide
             </p>
           </div>
@@ -125,12 +120,12 @@ function StatItem({
 
   return (
     <div className="text-center">
-      <div className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-2 tracking-tight" style={{ color: "#0e9aa7" }}>
+      <div className="mb-2 text-4xl font-extrabold tracking-tight text-[#0e9aa7] dark:text-teal-400 md:text-5xl lg:text-6xl">
         {formatNumber(count)}
         {stat.suffix}
       </div>
-      <div className="text-lg font-semibold text-slate-800 mb-1">{stat.label}</div>
-      <p className="text-sm text-slate-500">{stat.description}</p>
+      <div className="mb-1 text-lg font-semibold text-slate-800 dark:text-slate-200">{stat.label}</div>
+      <p className="text-sm text-slate-500 dark:text-slate-400">{stat.description}</p>
     </div>
   )
 }

@@ -9,7 +9,9 @@ import {
   BookOpen,
   ArrowRight,
   Sparkles,
+  Stethoscope,
 } from "lucide-react"
+import { usePathname } from "next/navigation"
 import { getCurrentUser } from "@/lib/auth"
 import {
   Card,
@@ -18,7 +20,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 
-const tools = [
+const patientTools = [
   {
     href: "/scan",
     title: "Imaging analysis",
@@ -44,18 +46,41 @@ const tools = [
   },
 ]
 
+const healthcareTools = [
+  {
+    href: "/professional",
+    title: "Provider dashboard",
+    description:
+      "View your public profile fields, appointments booked with you, and shared patient clinical activity (AI consults, imaging summaries, risk runs).",
+    icon: Stethoscope,
+    emphasis: true,
+  },
+  {
+    href: "/how-it-works",
+    title: "How it works",
+    description: "See how patients use imaging and report tools alongside specialist booking.",
+    icon: BookOpen,
+    emphasis: false,
+  },
+]
+
 export function HomeWorkspaceSection() {
+  const pathname = usePathname()
   const [userName, setUserName] = useState<string | null>(null)
+  const [role, setRole] = useState<"patient" | "healthcare" | null>(null)
 
   useEffect(() => {
     const u = getCurrentUser()
     setUserName(u?.name ?? null)
-  }, [])
+    setRole(u?.role ?? null)
+  }, [pathname])
+
+  const tools = role === "healthcare" ? healthcareTools : patientTools
 
   return (
     <section
       id="workspace"
-      className="scroll-mt-16 border-y border-teal-100/80 bg-gradient-to-br from-teal-50 via-white to-slate-50 py-14 dark:border-teal-900/40 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 md:py-16"
+      className="scroll-mt-16 border-y border-teal-100/80 bg-gradient-to-br from-teal-50 via-white to-slate-50 py-14 dark:border-teal-900/30 dark:from-slate-900 dark:via-slate-950 dark:to-slate-950 md:py-16"
     >
       <div className="mx-auto max-w-5xl px-4">
         <div className="mb-10">
@@ -64,19 +89,28 @@ export function HomeWorkspaceSection() {
             Your workspace
           </div>
           <h2 className="text-3xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent sm:text-4xl">
-            Imaging analysis &amp; clinical tools
+            {role === "healthcare" ? "Professional workspace" : "Imaging analysis & clinical tools"}
           </h2>
           <p className="mt-2 text-lg text-gray-600 dark:text-gray-400">
             {userName ? (
-              <>
-                Welcome back,{" "}
-                <span className="font-medium text-gray-900 dark:text-gray-100">{userName}</span>.
-                Start with imaging analysis, or open report-based risk assessment when you need it.
-              </>
+              role === "healthcare" ? (
+                <>
+                  Welcome,{" "}
+                  <span className="font-medium text-gray-900 dark:text-gray-100">{userName}</span>. Your patient-facing
+                  imaging and report tools are hidden here; open your provider dashboard for bookings and shared patient
+                  activity.
+                </>
+              ) : (
+                <>
+                  Welcome back,{" "}
+                  <span className="font-medium text-gray-900 dark:text-gray-100">{userName}</span>. Start with imaging
+                  analysis, or open report-based risk assessment when you need it.
+                </>
+              )
             ) : (
               <>
-                Sign in to use imaging analysis and medical report analysis. Create an account or sign in to upload scans and
-                run assessments.
+                Sign in to use imaging analysis and medical report analysis. Create an account or sign in to upload scans
+                and run assessments.
               </>
             )}
           </p>
@@ -119,11 +153,23 @@ export function HomeWorkspaceSection() {
 
         <div className="mt-10 rounded-xl border border-slate-200 bg-white/70 p-6 dark:border-slate-800 dark:bg-slate-900/50">
           <p className="text-sm text-gray-600 dark:text-gray-400">
-            Need an appointment?{" "}
-            <Link href="/recommendations" className="font-medium text-teal-700 hover:underline dark:text-teal-400">
-              Browse recommendations
-            </Link>{" "}
-            or book with a provider.
+            {role === "healthcare" ? (
+              <>
+                Manage your practice presence in{" "}
+                <Link href="/professional" className="font-medium text-teal-700 hover:underline dark:text-teal-400">
+                  Provider dashboard
+                </Link>
+                .
+              </>
+            ) : (
+              <>
+                Need an appointment?{" "}
+                <Link href="/recommendations" className="font-medium text-teal-700 hover:underline dark:text-teal-400">
+                  Browse specialists
+                </Link>{" "}
+                (patient accounts) or book with a provider after your assessment.
+              </>
+            )}
           </p>
         </div>
       </div>

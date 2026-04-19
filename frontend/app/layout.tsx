@@ -3,6 +3,9 @@ import type { Metadata } from "next"
 import { Poppins } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { FloatingAIAssistant } from "@/components/floating-ai-assistant"
+import { Navigation } from "@/components/navigation"
+import { ThemeProvider } from "@/components/theme-provider"
+import { getSessionUserFromCookies } from "@/lib/server-auth"
 import "./globals.css"
 
 const poppins = Poppins({
@@ -25,17 +28,22 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const initialUser = await getSessionUserFromCookies()
+
   return (
-    <html lang="en" className={poppins.variable}>
-      <body className={`font-poppins antialiased bg-white text-gray-900`}>
-        {children}
-        <FloatingAIAssistant />
-        <Analytics />
+    <html lang="en" className={poppins.variable} suppressHydrationWarning>
+      <body className="min-h-screen font-poppins antialiased">
+        <ThemeProvider>
+          <Navigation initialUser={initialUser} />
+          {children}
+          <FloatingAIAssistant />
+          <Analytics />
+        </ThemeProvider>
       </body>
     </html>
   )

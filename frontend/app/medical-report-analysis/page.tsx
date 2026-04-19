@@ -4,7 +4,6 @@ import { useState, useEffect } from "react"
 import { Sparkles } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { PredictionForm } from "@/components/prediction-form"
-import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { getCurrentUser } from "@/lib/auth"
 import { RISK_CONSULT_DONE_STORAGE_KEY } from "@/lib/medical-report-consult"
@@ -21,6 +20,10 @@ export default function MedicalReportAnalysisPage() {
       router.push("/signin")
       return
     }
+    if (currentUser.role === "healthcare") {
+      router.replace("/healthcare")
+      return
+    }
     setUser(currentUser)
   }, [router])
 
@@ -32,7 +35,8 @@ export default function MedicalReportAnalysisPage() {
       const response = await fetch("/api/predict", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, userId: user.id }),
+        credentials: "include",
+        body: JSON.stringify(data),
       })
 
       if (response.ok) {
@@ -54,7 +58,6 @@ export default function MedicalReportAnalysisPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-slate-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-      <Navigation />
       <div className="max-w-5xl mx-auto px-4 py-12 pb-24">
         <div className="text-center mb-12">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-4 py-1.5 text-sm text-teal-700 dark:text-teal-300">

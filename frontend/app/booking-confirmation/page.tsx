@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Navigation } from "@/components/navigation"
 import { BookingReceipt } from "@/components/booking-receipt"
 import { PaymentForm } from "@/components/payment-form"
 import { ArrowLeft } from "lucide-react"
@@ -58,12 +57,11 @@ export default function BookingConfirmationPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
-        <Navigation />
-        <div className="flex items-center justify-center min-h-[60vh]">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
+        <div className="flex min-h-[60vh] items-center justify-center">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-16 w-16 border-4 border-gray-300 border-t-[#0097a9] mx-auto mb-4"></div>
-            <p className="text-gray-600 font-medium">Loading booking details...</p>
+            <div className="mx-auto mb-4 h-16 w-16 animate-spin rounded-full border-4 border-gray-300 border-t-[#0097a9] dark:border-slate-600 dark:border-t-teal-500"></div>
+            <p className="font-medium text-gray-600 dark:text-slate-300">Loading booking details...</p>
           </div>
         </div>
       </div>
@@ -72,11 +70,10 @@ export default function BookingConfirmationPage() {
 
   if (!bookingData) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
-        <Navigation />
-        <div className="flex items-center justify-center min-h-[60vh]">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
+        <div className="flex min-h-[60vh] items-center justify-center">
           <div className="text-center">
-            <p className="text-gray-600 font-medium">No booking data found. Redirecting...</p>
+            <p className="font-medium text-gray-600 dark:text-slate-300">No booking data found. Redirecting...</p>
           </div>
         </div>
       </div>
@@ -84,9 +81,7 @@ export default function BookingConfirmationPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
-      <Navigation />
-
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
       <div className="max-w-7xl mx-auto px-4 py-8 md:py-12">
         {/* Back Button */}
         <button

@@ -28,11 +28,14 @@ export function ConsultReportView({
   llmMeta,
   onDismiss,
   mode = "imaging",
+  readOnly = false,
 }: {
   report: ConsultationReport
   llmMeta: ConsultLlmMeta | null
-  onDismiss: () => void
+  onDismiss?: () => void
   mode?: ConsultReportMode
+  /** Hide close control (e.g. provider case file view). */
+  readOnly?: boolean
 }) {
   const impressionTitle =
     mode === "risk" ? "What the risk assessment found" : "Clinical impression (classifier)"
@@ -57,14 +60,16 @@ export function ConsultReportView({
             )}
           </div>
         </div>
-        <button
-          type="button"
-          onClick={onDismiss}
-          className="rounded-full p-2 text-gray-500 transition-colors hover:bg-white/80 hover:text-gray-800"
-          aria-label="Close report"
-        >
-          <X className="h-5 w-5" />
-        </button>
+        {!readOnly && (
+          <button
+            type="button"
+            onClick={onDismiss ?? (() => {})}
+            className="rounded-full p-2 text-gray-500 transition-colors hover:bg-white/80 hover:text-gray-800"
+            aria-label="Close report"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        )}
       </div>
 
       <div className="max-h-[min(70vh,640px)] space-y-6 overflow-y-auto p-6">

@@ -138,7 +138,7 @@ Then open:
 Create `frontend/.env.local` (see `frontend/.env.example`):
 ```env
 # SQLite database for Prisma (users, saved risk assessments)
-DATABASE_URL="file:./prisma/dev.db"
+DATABASE_URL="file:./dev.db"
 
 # Server-side only: URL of the FastAPI breast scan classifier
 SCAN_API_URL=http://127.0.0.1:8000
