@@ -19,9 +19,11 @@ import {
   Brain,
   Zap,
   Shield,
-  ChevronRight
+  ChevronRight,
+  ImageOff
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { IMAGING_CONFIDENCE_THRESHOLD_PCT, normalizeImagingValidation } from "@/lib/scan-imaging-gate"
 import { ScanAiConsult } from "@/components/scan-ai-consult"
 import { SpecialistBookingCta } from "@/components/specialist-booking-cta"
 import { getCurrentUser } from "@/lib/auth"
@@ -39,6 +41,9 @@ type ScanResult = {
   category: string
   index: number
   confidence: number
+  /** True when top-class confidence meets the server threshold; otherwise we hide pathology labels. */
+  imaging_validated: boolean
+  confidence_threshold?: number
   probabilities: ProbabilityRow[]
   mock_mode?: boolean
 }
@@ -111,7 +116,14 @@ export default function ScanPage() {
         setResult(null)
         return
       }
-      const r = json as ScanResult
+      const r = {
+        ...json,
+        confidence: typeof json.confidence === "number" ? json.confidence : 0,
+        imaging_validated: normalizeImagingValidation({
+          confidence: typeof json.confidence === "number" ? json.confidence : 0,
+          imaging_validated: (json as ScanResult).imaging_validated,
+        }),
+      } as ScanResult
       setResult(r)
       setImagingConsultDone(false)
 
@@ -136,13 +148,16 @@ export default function ScanPage() {
 
       void postClinicalRecord({
         type: "scan_result",
-        title: `Imaging classification: ${r.class_label}`,
+        title: r.imaging_validated
+          ? `Imaging classification: ${r.class_label}`
+          : "Imaging: not validated (low model confidence)",
         summary: {
           ...(artifactId ? { artifactId } : {}),
+          imaging_validated: r.imaging_validated,
           category: r.category,
           class_label: r.class_label,
           confidence: r.confidence,
-          probabilities: (r.probabilities ?? []).slice(0, 6),
+          probabilities: r.imaging_validated ? (r.probabilities ?? []).slice(0, 6) : undefined,
           mock_mode: r.mock_mode,
         },
       })
@@ -174,7 +189,8 @@ export default function ScanPage() {
     [onPickFile],
   )
 
-  const malignant = result?.category === "Malignant"
+  const validImaging = result?.imaging_validated === true
+  const malignant = validImaging && result?.category === "Malignant"
 
   if (!user) {
     return null
@@ -419,9 +435,17 @@ export default function ScanPage() {
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
             <div className="mb-8 flex items-center justify-between">
               <div>
-                <p className="text-sm font-semibold uppercase tracking-wide text-teal-600">Step 1 · Prediction</p>
-                <h2 className="text-3xl font-bold text-gray-900">Analysis complete</h2>
-                <p className="mt-1 text-gray-600">Classifier output for your image</p>
+                <p className="text-sm font-semibold uppercase tracking-wide text-teal-600">
+                  {validImaging ? "Step 1 · Prediction" : "Step 1 · Validation"}
+                </p>
+                <h2 className="text-3xl font-bold text-gray-900">
+                  {validImaging ? "Analysis complete" : "Image not validated for breast imaging"}
+                </h2>
+                <p className="mt-1 text-gray-600">
+                  {validImaging
+                    ? "Classifier output for your image"
+                    : "The model’s confidence in this image is too low to show a tissue class"}
+                </p>
               </div>
               <Button
                 variant="outline"
@@ -448,100 +472,144 @@ export default function ScanPage() {
               {/* Main Result Card */}
               <div className="lg:col-span-2">
                 <div className="overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-gray-900/5">
-                  <div className={cn(
-                    "p-8",
-                    malignant 
-                      ? "bg-gradient-to-br from-rose-50 to-red-50" 
-                      : "bg-gradient-to-br from-emerald-50 to-green-50"
-                  )}>
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-gray-600">Classification Result</p>
-                        <h3 className="mt-2 text-4xl font-bold text-gray-900">{result.class_label}</h3>
-                        <Badge
-                          className={cn(
-                            "mt-4 px-4 py-1.5 text-base font-semibold",
-                            malignant
-                              ? "bg-rose-600 text-white hover:bg-rose-700"
-                              : "bg-emerald-600 text-white hover:bg-emerald-700",
-                          )}
-                        >
-                          {result.category}
-                        </Badge>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-sm font-medium text-gray-600">Confidence</p>
-                        <p className="mt-2 text-5xl font-bold text-gray-900">{result.confidence}%</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="p-8">
-                    <h4 className="mb-6 text-lg font-semibold text-gray-900">
-                      All Class Probabilities
-                    </h4>
-                    <div className="space-y-4">
-                      {result.probabilities.map((row, idx) => (
-                        <div
-                          key={row.class}
-                          className="group"
-                          style={{ animationDelay: `${idx * 50}ms` }}
-                        >
-                          <div className="mb-2 flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                              {row.class === result.class && (
-                                <CheckCircle2 className="h-5 w-5 text-teal-600" />
-                              )}
-                              <span className={cn(
-                                "text-sm font-medium",
-                                row.class === result.class ? "text-gray-900" : "text-gray-600"
-                              )}>
-                                {row.label}
-                              </span>
-                            </div>
-                            <span className={cn(
-                              "text-sm font-semibold tabular-nums",
-                              row.class === result.class ? "text-teal-600" : "text-gray-500"
-                            )}>
-                              {row.probability}%
-                            </span>
-                          </div>
-                          <div className="relative h-2 overflow-hidden rounded-full bg-gray-100">
-                            <div
+                  {validImaging ? (
+                    <>
+                      <div
+                        className={cn(
+                          "p-8",
+                          malignant
+                            ? "bg-gradient-to-br from-rose-50 to-red-50"
+                            : "bg-gradient-to-br from-emerald-50 to-green-50",
+                        )}
+                      >
+                        <div className="flex items-start justify-between">
+                          <div>
+                            <p className="text-sm font-medium text-gray-600">Classification Result</p>
+                            <h3 className="mt-2 text-4xl font-bold text-gray-900">{result.class_label}</h3>
+                            <Badge
                               className={cn(
-                                "h-full rounded-full transition-all duration-1000",
-                                row.class === result.class
-                                  ? "bg-gradient-to-r from-teal-500 to-cyan-500"
-                                  : "bg-gray-300"
+                                "mt-4 px-4 py-1.5 text-base font-semibold",
+                                malignant
+                                  ? "bg-rose-600 text-white hover:bg-rose-700"
+                                  : "bg-emerald-600 text-white hover:bg-emerald-700",
                               )}
-                              style={{ 
-                                width: `${row.probability}%`,
-                                transitionDelay: `${idx * 50}ms`
-                              }}
-                            />
+                            >
+                              {result.category}
+                            </Badge>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-sm font-medium text-gray-600">Confidence</p>
+                            <p className="mt-2 text-5xl font-bold text-gray-900">{result.confidence}%</p>
                           </div>
                         </div>
-                      ))}
+                      </div>
+
+                      <div className="p-8">
+                        <h4 className="mb-6 text-lg font-semibold text-gray-900">All Class Probabilities</h4>
+                        <div className="space-y-4">
+                          {result.probabilities.map((row, idx) => (
+                            <div
+                              key={row.class}
+                              className="group"
+                              style={{ animationDelay: `${idx * 50}ms` }}
+                            >
+                              <div className="mb-2 flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                  {row.class === result.class && (
+                                    <CheckCircle2 className="h-5 w-5 text-teal-600" />
+                                  )}
+                                  <span
+                                    className={cn(
+                                      "text-sm font-medium",
+                                      row.class === result.class ? "text-gray-900" : "text-gray-600",
+                                    )}
+                                  >
+                                    {row.label}
+                                  </span>
+                                </div>
+                                <span
+                                  className={cn(
+                                    "text-sm font-semibold tabular-nums",
+                                    row.class === result.class ? "text-teal-600" : "text-gray-500",
+                                  )}
+                                >
+                                  {row.probability}%
+                                </span>
+                              </div>
+                              <div className="relative h-2 overflow-hidden rounded-full bg-gray-100">
+                                <div
+                                  className={cn(
+                                    "h-full rounded-full transition-all duration-1000",
+                                    row.class === result.class
+                                      ? "bg-gradient-to-r from-teal-500 to-cyan-500"
+                                      : "bg-gray-300",
+                                  )}
+                                  style={{
+                                    width: `${row.probability}%`,
+                                    transitionDelay: `${idx * 50}ms`,
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="border-b border-amber-100/80 bg-gradient-to-br from-slate-50 via-teal-50/30 to-amber-50/40 p-8 dark:from-slate-900/40 dark:via-slate-900/20 dark:to-amber-950/20">
+                      <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="flex flex-1 gap-4">
+                          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-amber-100/90 text-amber-800 ring-1 ring-amber-200/80 dark:bg-amber-950/50 dark:text-amber-200 dark:ring-amber-800/50">
+                            <ImageOff className="h-7 w-7" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium uppercase tracking-wide text-teal-700 dark:text-teal-300">
+                              Could not validate image
+                            </p>
+                            <h3 className="mt-1 text-2xl font-bold leading-tight text-slate-900 dark:text-white sm:text-3xl">
+                              We couldn&apos;t validate this as breast imaging
+                            </h3>
+                            <p className="mt-3 max-w-2xl text-slate-700 dark:text-slate-300">
+                              Low confidence in the analysis — try a clear mammogram or ultrasound in supported formats
+                              (JPEG, PNG, or WebP).
+                            </p>
+                            <p className="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-400">
+                              If this is a real medical image, try a higher-resolution crop or a less compressed export
+                              from your imaging system.
+                            </p>
+                            <p className="mt-4 text-sm text-slate-500 dark:text-slate-500">
+                              Model top-class confidence:{" "}
+                              <span className="font-semibold tabular-nums text-slate-700 dark:text-slate-300">
+                                {result.confidence}%
+                              </span>{" "}
+                              (at least {result.confidence_threshold ?? IMAGING_CONFIDENCE_THRESHOLD_PCT}% required to
+                              show a tissue class).
+                            </p>
+                          </div>
+                        </div>
+                      </div>
                     </div>
+                  )}
+                </div>
+
+                {validImaging && (
+                  <div id="scan-consult" className="scroll-mt-24">
+                    <ScanAiConsult
+                      result={result}
+                      resetSignal={consultResetKey}
+                      onConsultSuccess={(report) => {
+                        setImagingConsultDone(true)
+                        void postClinicalRecord({
+                          type: "scan_ai_consult",
+                          title: "Imaging AI consultation",
+                          summary: report,
+                        })
+                      }}
+                    />
                   </div>
-                </div>
+                )}
 
-                <div id="scan-consult" className="scroll-mt-24">
-                  <ScanAiConsult
-                    result={result}
-                    resetSignal={consultResetKey}
-                    onConsultSuccess={(report) => {
-                      setImagingConsultDone(true)
-                      void postClinicalRecord({
-                        type: "scan_ai_consult",
-                        title: "Imaging AI consultation",
-                        summary: report,
-                      })
-                    }}
-                  />
-                </div>
-
-                {imagingConsultDone && (
+                {validImaging && imagingConsultDone && (
                   <div className="mt-8">
                     <SpecialistBookingCta />
                   </div>
@@ -594,28 +662,44 @@ export default function ScanPage() {
                 </div>
 
                 {/* Next Steps */}
-                <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-teal-50 to-cyan-50 shadow-xl ring-1 ring-teal-100">
+                <div
+                  className={cn(
+                    "overflow-hidden rounded-2xl bg-gradient-to-br from-teal-50 to-cyan-50 shadow-xl ring-1",
+                    validImaging ? "ring-teal-100" : "ring-amber-100/80",
+                  )}
+                >
                   <div className="p-6">
                     <h4 className="mb-3 font-semibold text-gray-900">Next Steps</h4>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="mb-4 w-full border-teal-300 bg-white/80 text-teal-800 hover:bg-teal-50"
-                      onClick={() =>
-                        document.getElementById("scan-consult")?.scrollIntoView({
-                          behavior: "smooth",
-                          block: "start",
-                        })
-                      }
-                    >
-                      <Sparkles className="mr-2 h-4 w-4" />
-                      Consult with AI
-                    </Button>
-                    <ol className="list-decimal space-y-2 pl-5 text-sm text-gray-700">
-                      <li>Review prediction (step 1).</li>
-                      <li>Run AI consultation (step 2).</li>
-                      <li>Consult a Medical Specialist when you are ready (step 3).</li>
-                    </ol>
+                    {validImaging ? (
+                      <>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="mb-4 w-full border-teal-300 bg-white/80 text-teal-800 hover:bg-teal-50"
+                          onClick={() =>
+                            document.getElementById("scan-consult")?.scrollIntoView({
+                              behavior: "smooth",
+                              block: "start",
+                            })
+                          }
+                        >
+                          <Sparkles className="mr-2 h-4 w-4" />
+                          Consult with AI
+                        </Button>
+                        <ol className="list-decimal space-y-2 pl-5 text-sm text-gray-700">
+                          <li>Review prediction (step 1).</li>
+                          <li>Run AI consultation (step 2).</li>
+                          <li>Consult a Medical Specialist when you are ready (step 3).</li>
+                        </ol>
+                      </>
+                    ) : (
+                      <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-700">
+                        <li>Tap <strong className="font-medium">New Scan</strong> and upload a breast imaging file.</li>
+                        <li>Use a clear, well-lit export (avoid screenshots of thumbnails when possible).</li>
+                        <li>Once confidence is {IMAGING_CONFIDENCE_THRESHOLD_PCT}% or higher, the tissue class and AI
+                          consultation will unlock.</li>
+                      </ol>
+                    )}
                   </div>
                 </div>
               </div>

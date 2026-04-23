@@ -10,6 +10,7 @@ import {
   parseConsultationJson,
   scanConsultRequestSchema,
 } from "@/lib/scan-consultation"
+import { IMAGING_CONFIDENCE_THRESHOLD_PCT, normalizeImagingValidation } from "@/lib/scan-imaging-gate"
 
 export const runtime = "nodejs"
 
@@ -72,6 +73,15 @@ export async function POST(request: Request) {
   }
 
   const scan = parsedReq.data
+  if (!normalizeImagingValidation({ confidence: scan.confidence, imaging_validated: scan.imaging_validated })) {
+    return NextResponse.json(
+      {
+        error: `Imaging was not validated for this consultation. Model confidence must be at least ${IMAGING_CONFIDENCE_THRESHOLD_PCT}% (e.g. upload a clear mammogram or higher-resolution medical image in a supported format).`,
+      },
+      { status: 400 },
+    )
+  }
+
   const probLines = scan.probabilities
     .map((p) => `${p.label}: ${p.probability}%`)
     .join("\n")

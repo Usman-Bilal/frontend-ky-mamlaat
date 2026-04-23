@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { normalizeImagingValidation } from "@/lib/scan-imaging-gate"
 
 const SCAN_API_URL = (process.env.SCAN_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "")
 
@@ -32,8 +33,14 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const data = await res.json()
-    return NextResponse.json(data)
+    const data = (await res.json()) as {
+      confidence?: number
+      imaging_validated?: boolean
+      [key: string]: unknown
+    }
+    const conf = typeof data.confidence === "number" ? data.confidence : 0
+    const imaging_validated = normalizeImagingValidation({ confidence: conf, imaging_validated: data.imaging_validated })
+    return NextResponse.json({ ...data, confidence: conf, imaging_validated })
   } catch (e) {
     console.error("Scan proxy error:", e)
     return NextResponse.json(

@@ -5,6 +5,8 @@ export const scanConsultRequestSchema = z.object({
   class_label: z.string(),
   category: z.string(),
   confidence: z.number(),
+  /** When false or when confidence is below the gate, consult is rejected. */
+  imaging_validated: z.boolean().optional(),
   probabilities: z.array(
     z.object({
       class: z.string(),

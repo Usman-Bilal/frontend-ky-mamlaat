@@ -13,6 +13,8 @@ export type ScanResultForConsult = {
   class_label: string
   category: string
   confidence: number
+  /** When false, the consult API rejects the request. */
+  imaging_validated: boolean
   probabilities: { class: string; label: string; probability: number }[]
   mock_mode?: boolean
 }
@@ -71,6 +73,7 @@ export function ScanAiConsult({ result, resetSignal, onConsultSuccess }: Props) 
           class_label: result.class_label,
           category: result.category,
           confidence: result.confidence,
+          imaging_validated: result.imaging_validated,
           probabilities: result.probabilities,
           mock_mode: result.mock_mode,
         }),

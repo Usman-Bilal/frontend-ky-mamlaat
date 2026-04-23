@@ -17,6 +17,9 @@ DEFAULT_WEIGHTS = BASE_DIR / "best_model.pth"
 WEIGHTS_PATH = Path(os.environ.get("MODEL_WEIGHTS_PATH", str(DEFAULT_WEIGHTS)))
 USE_MOCK = os.environ.get("USE_MOCK_MODEL", "").lower() in ("1", "true", "yes")
 
+# Do not show pathology class labels or allow consult when top softmax confidence is below this (%).
+IMAGING_CONFIDENCE_THRESHOLD_PCT = 75.0
+
 CLASS_NAMES = [
     "benign_adenosis",
     "benign_fibroadenoma",
@@ -188,6 +191,7 @@ async def predict(file: UploadFile = File(...)):
     probabilities.sort(key=lambda x: x["probability"], reverse=True)
 
     confidence = round(float(prob_list[idx]) * 100, 2)
+    imaging_validated = confidence >= IMAGING_CONFIDENCE_THRESHOLD_PCT
 
     return {
         "class": label,
@@ -195,6 +199,8 @@ async def predict(file: UploadFile = File(...)):
         "category": category,
         "index": idx,
         "confidence": confidence,
+        "imaging_validated": imaging_validated,
+        "confidence_threshold": IMAGING_CONFIDENCE_THRESHOLD_PCT,
         "probabilities": probabilities,
         "mock_mode": mock_mode,
     }
